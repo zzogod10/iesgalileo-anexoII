@@ -1,0 +1,6 @@
+﻿# Datos reales del centro: no se suben al repositorio (ni siquiera privado).
+# Historial real de faltas del profesorado (códigos de profesor + motivos).
+docs/AnexoII/FALTASPR_registros.csv
+# Futuros ficheros reales del centro (horarios, tablas de profesorado, bases Paradox).
+datos-reales/
+*.db
