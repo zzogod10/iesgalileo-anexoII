@@ -123,14 +123,14 @@ Aquí se toman las decisiones grandes: **tecnología, diseño, método (SDD, TDD
    - **Pruebas automáticas** del cálculo de horas y del exportador, como mínimo.
    - **Secretos fuera del repositorio** (variables de entorno, `.gitignore`).
    - **Solo datos sintéticos** en el repositorio y en las pruebas.
-   - **Separar roles**: el profesor y el director no ven lo mismo.
+   - **Separar roles**: el profesor y el director no ven lo mismo. La identificación puede ser un **inicio de sesión simulado** con usuarios sintéticos (un director y varios profesores): no se pide integrar el acceso de Google. Lo que se evalúa es que los roles estén bien separados y que se pueda sustituir por otro mecanismo sin reescribir la aplicación.
    - **No tocar nunca los datos originales del profesor**: lo que corrige el director se guarda aparte.
    - **Una forma de cambiar el almacenamiento sin reescribir la aplicación**, porque en producción los ficheros del contenedor no persisten.
 4. **Diseño.** Modelo de datos (qué se guarda y cómo se relaciona), estados de una solicitud (por ejemplo: borrador → enviada → revisada → exportada) y bocetos de pantallas del formulario y del panel.
 5. **Método.** Decide si usas SDD, TDD, ambos o ninguno, y en qué piezas. Justifícalo.
 6. **Especificación.** Reúne todo en `docs/especificacion.md`. Si la genera la IA, **tú la lees, la corriges y firmas con tus decisiones**: se evalúa lo que cambiaste.
 7. **Fichero de contexto.** Escribe o revisa tu `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` y las reglas de exclusión. Incluye: comandos, reglas inviolables (datos, secretos), ruta de la especificación.
-8. **Prompts y casos de prueba.** Redacta los prompts de la primera pieza que vas a construir (uno de redacción, uno de código y uno de soporte técnico), guárdalos en `prompts/` con versiones, y define un **conjunto de casos de prueba** (normales, límite y adversos) para compararlas. Incluye **al menos un caso adverso**: un texto con una instrucción maliciosa metida en el campo de observaciones.
+8. **Prompts y casos de prueba.** Redacta los prompts de la primera pieza que vas a construir (uno de redacción, uno de código y uno de soporte técnico), guárdalos en `prompts/` con versiones, y define un **conjunto de casos de prueba** (normales, límite y adversos) para compararlas. Incluye **al menos dos casos adversos** metidos en el campo de observaciones: (a) un texto con una instrucción maliciosa dirigida a un agente (inyección de prompts, que solo afecta si tu agente lee esos datos) y (b) un texto con código (`<script>…`, comillas, caracteres de control) que puede romper el panel o el PDF. El segundo es el riesgo real de esta aplicación, aunque no use IA con ese texto.
 9. **Diario.** Entradas de cada decisión importante, con las alternativas que descartaste.
 
 ## Entregables
@@ -147,5 +147,5 @@ Aquí se toman las decisiones grandes: **tecnología, diseño, método (SDD, TDD
 - Decisiones argumentadas, con alternativas descartadas.
 - Fichero de contexto breve, útil y escrito (o revisado) por ti.
 - Prompts de los tres tipos, versionados y comparados con casos de prueba.
-- Caso adverso de inyección de prompts incluido y analizado.
+- Casos adversos incluidos y analizados: inyección de prompts y entrada con código que puede romper el panel o el PDF.
 - Evidencia individual: diario con decisiones y cambios sobre lo que propuso la IA.

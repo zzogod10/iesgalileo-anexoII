@@ -23,7 +23,17 @@ Lo vas a construir **tú solo, con ayuda de la IA**. La IA escribe mucho código
 - **Nunca datos reales.** Ni de profesorado, ni horarios reales, ni justificantes reales. Trabajas con los datos sintéticos que se te entregan o con otros inventados por ti. Nada real entra en el repositorio ni en una conversación con una IA.
 - **Los justificantes no se analizan con IA.** Es una decisión de Jefatura, porque son datos sensibles. La IA te ayuda a *construir* la aplicación; la aplicación no usa IA con datos de nadie.
 - **Copiar** (entregar como tuyo el trabajo de otra persona, o dejar que lo copien) deja esa entrega en 0.
+- **Fuera de alcance:** la firma electrónica del Anexo II (por ahora se imprime y se firma a mano) y la fusión con la base real de IES2000. Jefatura las contempla para más adelante.
 - **Sin fechas aquí.** Cada entrega tiene su límite en la tarea de Teams correspondiente.
+
+## Nivel mínimo y ampliación
+
+El proyecto es largo y la Pieza 5 (formato binario de Paradox) es la más difícil. Para que no se coma todo el tiempo:
+
+- **Nivel mínimo (aprobado):** piezas 1 a 4 funcionando de extremo a extremo y un exportador que genere los 16 campos con la estructura de `FALTASPR`, comprobado leyendo de vuelta el fichero.
+- **Ampliación:** exportador que reproduzca byte a byte el `.DB` de referencia de Jefatura (cuando llegue) y que se acepte en IES2000.
+
+La rúbrica premia el nivel mínimo bien hecho y comprobado antes que una ampliación a medias.
 
 ## Fases y resultados de aprendizaje
 

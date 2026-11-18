@@ -66,7 +66,7 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 ### Pieza 1 · Formulario y almacenamiento
 
 - Todos los campos del Anexo II: datos personales, **motivo** (las diez casillas), observaciones, periodo y **adjuntar justificante**.
-- El motivo se elige en un desplegable. Jefatura necesita después una **letra de clasificación** por cada motivo (**PENDIENTE**: tabla de correspondencia que enviará Jefatura).
+- El motivo se elige en un desplegable. Jefatura necesita después una **letra de clasificación** por cada motivo. En el historial hay letras de la A a la L (y una Z), pero el Anexo II tiene diez casillas: **PENDIENTE** la tabla de correspondencia entre casilla y letra, y cuál se usa para los casos que no encajan. Diseña la correspondencia como datos (una tabla), no escrita dentro del código.
 - Según el motivo elegido, indica **qué documentación hay que aportar** (lista en `docs/AnexoII/`).
 - Validaciones: fechas coherentes, campos obligatorios, tipo y tamaño del adjunto.
 - El justificante se puede subir **después** de la solicitud, días más tarde.
@@ -75,7 +75,8 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 ### Pieza 2 · Cálculo de horas lectivas y complementarias
 
 - Dadas las fechas de la ausencia y el profesor, cruza con su **horario** y devuelve cuántas horas lectivas y cuántas complementarias quedan afectadas.
-- **PENDIENTE:** formato del fichero de horarios (HORA2026), identificación de las franjas, tipos de hora y sesiones. Hasta que llegue, trabaja con el horario sintético que se te entregue y diseña el cálculo detrás de una interfaz clara para poder cambiar la fuente.
+- **PENDIENTE:** formato del fichero de horarios (HORA2026), identificación de las franjas (`H#`), tipos de hora (lectiva, complementaria, recreo…) y significado de los códigos de sesión (`#`, 1–7, N1–N5, 3R) con sus horas. Hasta que llegue, trabaja con el horario sintético que se te entregue y diseña el cálculo detrás de una interfaz clara para poder cambiar la fuente.
+- Cuando una ausencia no cubre un día completo, hay que traducir las horas de inicio y fin a sesiones: decide y documenta cómo.
 - Decide y documenta qué haces con festivos, fines de semana y ausencias de varios días.
 - **Se sabe que está bien si:** tienes casos de prueba con resultado calculado a mano, incluidos los límites (mes distinto, año nuevo, día sin clase).
 
@@ -97,10 +98,10 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 
 - Genera la tabla `FALTASPR` en formato Paradox, con **los 16 campos** de `Estructura.docx`: año, mes, día de inicio, día de fin, código de profesor, sesión de inicio y de fin, motivo, y las horas justificadas e injustificadas (lectivas, de reducción, complementarias y mensuales).
 - Los registros llevan **identificador correlativo**. Se exporta **un mes entero** de ausencias resueltas.
-- Necesita una **tabla de correspondencia profesor ↔ código**: la real la cargará Jefatura en producción; tú usas la sintética.
-- **PENDIENTE:** fichero `.DB` de referencia de Jefatura (anonimizado o seudonimizado), significado de las horas de reducción y las mensuales, y qué se hace con las sesiones.
+- Necesita una **tabla de correspondencia profesor ↔ código** (en `FALTASPR` el código es de cuatro caracteres; **PENDIENTE** cómo se forma y cómo se relaciona con el identificador de IES2000): la real la cargará Jefatura en producción; tú usas la sintética.
+- **PENDIENTE:** una copia del `.DB` real de referencia (anonimizada o seudonimizada, con su versión en CSV para comparar), significado de las horas de reducción y las mensuales y cuándo se rellenan, y qué se hace con las sesiones.
 - Fusionar con la base real de IES2000 **no es tu trabajo**: lo hace Jefatura con copias de seguridad. Tu fichero **no sobrescribe nada**.
-- **Se sabe que está bien si:** una prueba compara tu fichero con el de referencia byte a byte, o lo lee de vuelta con una herramienta independiente y obtiene los mismos datos.
+- **Se sabe que está bien si:** lo lees de vuelta con **una herramienta independiente de tu código** (por ejemplo una biblioteca que lea Paradox, como `pxlib`, o un visor de tablas Paradox) y obtienes los mismos 16 campos y la misma numeración. Esa es la comprobación del **nivel mínimo**. Cuando Jefatura entregue el `.DB` de referencia, la **ampliación** es compararlo byte a byte. Elige y justifica tu herramienta de lectura, y comprueba que existe y es de fiar: un agente puede inventarse una biblioteca.
 
 ## Tareas
 

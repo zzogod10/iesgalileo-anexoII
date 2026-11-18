@@ -78,12 +78,12 @@ Se pueden conceder valores intermedios cuando lo justifique el trabajo.
 
 | Criterio | CE | Pts | Se concede el máximo si… |
 | --- | :---: | :---: | --- |
-| Las cinco piezas funcionan de extremo a extremo | h | 1,5 | Formulario, cálculo, PDF, panel y exportador cumplen sus criterios de aceptación y el flujo completo se ejecuta en local con un comando |
+| Las cinco piezas funcionan de extremo a extremo | h | 1,5 | Formulario, cálculo, PDF, panel y exportador cumplen sus criterios de aceptación y el flujo completo se ejecuta en local con un comando. El nivel mínimo (exportador comprobado leyendo de vuelta el fichero) alcanza el máximo; la comparación byte a byte con el `.DB` de referencia es ampliación |
 | Pruebas automáticas | e | 1 | Se ejecutan con un comando, cubren cálculo y exportador, y detectan fallos reales |
 | Revisión crítica del código generado | h | 1 | Documenta al menos tres defectos reales, con cómo los detectó y los corrigió |
 | Skill | c | 0,5 | Al menos una, útil, probada y justificada |
 | Agentes, herramientas y permisos | a, d, f | 0,5 | Describe el flujo de trabajo del agente, y justifica herramientas conectadas, permisos y reparto entre agentes, si los hay |
-| Documentación y control de versiones | i | 0,5 | README, hallazgos y limpieza del cierre completos; el historial documenta el trabajo |
+| Documentación y control de versiones | i | 0,5 | README, hallazgos y limpieza del [cierre](05-cierre.md) completos (se entregan con la Fase 4); el historial documenta el trabajo |
 
 ### Evidencia individual (5 puntos)
 

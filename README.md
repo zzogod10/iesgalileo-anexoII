@@ -12,7 +12,7 @@ Cada alumno lo desarrolla **de forma individual, con ayuda de IA**, en su propio
 - `docs/AnexoII/`: transcripción de la reunión con Jefatura, Anexo II en blanco, documentación a aportar, estructura de `FALTASPR` y presentación resumen generada con IA.
 
 ## Pendiente de Jefatura de Estudios
-Formato del horario (HORA2026), tabla de letras de motivo (A–L), códigos de sesión, criterio de horas de reducción y mensuales, y un `FALTASPR.DB` de referencia (anonimizado). En la guía aparece como **PENDIENTE**. Después: `datos-sinteticos/` con profesorado, horarios y faltas inventados.
+Formato del horario (HORA2026), tabla de letras de motivo (el CSV usa A–L y una Z, y hay registros sin letra), códigos de sesión (`#`, 1–7, N1–N5 y 3R), tipos de hora y franjas (`H#`) de HORA2026, tabla profesor ↔ código de cuatro caracteres, criterio de horas de reducción y mensuales, y un `FALTASPR.DB` de referencia (copia, anonimizada). Todo ello se pidió a Jefatura por correo. En la guía aparece como **PENDIENTE**. Después: `datos-sinteticos/` con profesorado, horarios y faltas inventados.
 
 ## Datos reales
 Los datos reales (historial de faltas, horarios, tablas de profesorado, ficheros `.db`) **no se suben al repositorio**: están en `.gitignore`. El alumnado trabaja solo con datos sintéticos.

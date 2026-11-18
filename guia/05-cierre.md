@@ -2,6 +2,8 @@
 
 **RA3 (criterio i) y revisión final de todo el proyecto**
 
+El cierre no tiene nota propia: se puntúa dentro del criterio de documentación y control de versiones de la Fase 3 (RA3, criterio *i*) y se entrega junto con la Fase 4.
+
 ## Objetivo
 
 Dejar el proyecto **entendible por otra persona** y contar lo que has aprendido. Un repositorio sin documentar es un proyecto a medias.
