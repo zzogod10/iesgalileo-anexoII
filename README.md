@@ -9,6 +9,8 @@ Cada alumno lo desarrolla **de forma individual, con ayuda de IA**, en su propio
 ## Contenido
 - [`guia/`](guia/README.md): guía de trabajo del alumnado, por fases y en correspondencia con los RA, con la [rúbrica](guia/rubrica.md) y la [presentación](guia/presentacion-guia-anexo-ii.pptx) (47 diapositivas, una sección por fase).
 - [`plantillas/diario.md`](plantillas/diario.md): plantilla del diario de prompts y decisiones.
+- [`herramientas/anonimizar.py`](herramientas/anonimizar.py): script que seudonimiza en local `HORA2026`, `PROFESORES.DB` y `FALTASPR.DB` antes de compartirlos (solo biblioteca estándar de Python, sin IA). Pruebas con datos inventados: `python -m unittest herramientas/test_anonimizar.py`. Uso: `python herramientas/anonimizar.py --hora HORA2026.csv --profesores PROFESORES.DB --faltas FALTASPR.DB --salida salida-anonimizada`. Con `--esquema FALTASPR.DB` vuelca solo la estructura de la tabla (sin filas). Su lector de Paradox **no se ha probado todavía con una tabla real**.
+- [`docs/correos/`](docs/correos/2026-11-23-jefatura-pendientes.md): borradores de correo a Jefatura.
 - `docs/AnexoII/`: transcripción de la reunión con Jefatura, Anexo II en blanco, documentación a aportar, estructura de `FALTASPR` y presentación resumen generada con IA.
 
 ## Pendiente de Jefatura de Estudios

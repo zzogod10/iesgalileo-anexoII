@@ -4,3 +4,6 @@ docs/AnexoII/FALTASPR_registros.csv
 # Futuros ficheros reales del centro (horarios, tablas de profesorado, bases Paradox).
 datos-reales/
 *.db
+# Resultado del script de anonimización y tabla real-seudónimo: no se suben.
+salida-anonimizada/
+mapa-seudonimos-PRIVADO.csv
