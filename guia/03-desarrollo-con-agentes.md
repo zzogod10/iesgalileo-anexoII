@@ -66,7 +66,24 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 ### Pieza 1 · Formulario y almacenamiento
 
 - Todos los campos del Anexo II: datos personales, **motivo** (las diez casillas), observaciones, periodo y **adjuntar justificante**.
-- El motivo se elige en un desplegable. Jefatura necesita después una **letra de clasificación** por cada motivo. En el historial hay letras de la A a la L (y una Z), pero el Anexo II tiene diez casillas: **PENDIENTE** la tabla de correspondencia entre casilla y letra, y cuál se usa para los casos que no encajan. Diseña la correspondencia como datos (una tabla), no escrita dentro del código.
+- El motivo se elige en un desplegable. Jefatura necesita después una **letra de clasificación** por cada motivo. Jefatura ha enviado la tabla de letras (la usa Inspección):
+
+  | Letra | Motivo |
+  |---|---|
+  | A | Licencias por enfermedad de más de 3 días |
+  | B | Licencias por matrimonio |
+  | C | Licencias por riesgo en el embarazo |
+  | D | Licencias por estudios |
+  | E | Licencias por asuntos propios |
+  | F | Actividades de formación y perfeccionamiento |
+  | G | Maternidad-paternidad, adopción o acogida, lactancia, exámenes prenatales, preparación del parto, guarda legal y motivos familiares |
+  | H | Traslado de domicilio, funciones sindicales, exámenes finales y asistencia a tribunales de selección o comisiones de valoración |
+  | I | Deber inexcusable de carácter público o personal |
+  | J | Asistencia a consulta médica propia o de un familiar |
+  | K | Baja por enfermedad de uno a tres días |
+  | L | Otros motivos: huelga, dificultades meteorológicas insuperables, accidentes |
+
+  El historial real también contiene una `Z` y registros sin letra, que esta tabla no explica. **PENDIENTE** la correspondencia entre las diez casillas del Anexo II y estas letras. Diseña la correspondencia como datos (una tabla).
 - Según el motivo elegido, indica **qué documentación hay que aportar** (lista en `docs/AnexoII/`).
 - Validaciones: fechas coherentes, campos obligatorios, tipo y tamaño del adjunto.
 - El justificante se puede subir **después** de la solicitud, días más tarde.
@@ -75,7 +92,8 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 ### Pieza 2 · Cálculo de horas lectivas y complementarias
 
 - Dadas las fechas de la ausencia y el profesor, cruza con su **horario** y devuelve cuántas horas lectivas y cuántas complementarias quedan afectadas.
-- **PENDIENTE:** formato del fichero de horarios (HORA2026), identificación de las franjas (`H#`), tipos de hora (lectiva, complementaria, recreo…) y significado de los códigos de sesión (`#`, 1–7, N1–N5, 3R) con sus horas. Hasta que llegue, trabaja con el horario sintético que se te entregue y diseña el cálculo detrás de una interfaz clara para poder cambiar la fuente.
+- Trabaja con el horario sintético que se te entregue y diseña el cálculo detrás de una interfaz clara para poder cambiar la fuente. Lo que se sabe del formato real está en [Formato del horario (HORA2026)](#formato-del-horario-hora2026), al final de este documento.
+- **PENDIENTE:** significado de la marca `S` de las filas `H#` (Jefatura apunta a que podría ser una sustitución) y del cuarto campo de `P#` (vale `N` para todo el profesorado).
 - Cuando una ausencia no cubre un día completo, hay que traducir las horas de inicio y fin a sesiones: decide y documenta cómo.
 - Decide y documenta qué haces con festivos, fines de semana y ausencias de varios días.
 - **Se sabe que está bien si:** tienes casos de prueba con resultado calculado a mano, incluidos los límites (mes distinto, año nuevo, día sin clase).
@@ -98,7 +116,7 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 
 - Genera la tabla `FALTASPR` en formato Paradox, con **los 16 campos** de `Estructura.docx`: año, mes, día de inicio, día de fin, código de profesor, sesión de inicio y de fin, motivo, y las horas justificadas e injustificadas (lectivas, de reducción, complementarias y mensuales).
 - Los registros llevan **identificador correlativo**. Se exporta **un mes entero** de ausencias resueltas.
-- Necesita una **tabla de correspondencia profesor ↔ código** (en `FALTASPR` el código es de cuatro caracteres; **PENDIENTE** cómo se forma y cómo se relaciona con el identificador de IES2000): la real la cargará Jefatura en producción; tú usas la sintética.
+- Necesita una **tabla de correspondencia profesor ↔ código** (en `FALTASPR` el código es de cuatro caracteres, y en `PROFESOR.DB` es el campo `Codigo`; el horario identifica al profesor por su NIF. **PENDIENTE** la tabla `PROFESOR.DB` reducida a `Codigo` ↔ NIF, que es el puente entre ambos): la real la cargará Jefatura en producción; tú usas la sintética.
 - **PENDIENTE:** una copia del `.DB` real de referencia (anonimizada o seudonimizada, con su versión en CSV para comparar), significado de las horas de reducción y las mensuales y cuándo se rellenan, y qué se hace con las sesiones.
 - Fusionar con la base real de IES2000 **no es tu trabajo**: lo hace Jefatura con copias de seguridad. Tu fichero **no sobrescribe nada**.
 - **Se sabe que está bien si:** lo lees de vuelta con **una herramienta independiente de tu código** (por ejemplo una biblioteca que lea Paradox, como `pxlib`, o un visor de tablas Paradox) y obtienes los mismos 16 campos y la misma numeración. Esa es la comprobación del **nivel mínimo**. Cuando Jefatura entregue el `.DB` de referencia, la **ampliación** es compararlo byte a byte. Elige y justifica tu herramienta de lectura, y comprueba que existe y es de fiar: un agente puede inventarse una biblioteca.
@@ -131,3 +149,44 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 - Skill útil y justificada.
 - Git: historial legible; PR con descripción y autorrevisión.
 - Evidencia individual: diario coherente con los commits.
+
+
+## Formato del horario (HORA2026)
+
+Jefatura exporta el horario desde HORA2026 (Stilus) a un CSV con `;` como separador, en Windows-1252 y sin cabecera. La primera columna lleva un prefijo que indica el tipo de registro:
+
+| Prefijo | Qué es | Campos principales |
+|---|---|---|
+| `J#` | Jornada del centro: franjas | centro, día (0–4), periodo, inicio, fin, tipo (`lectivo`, `recreo`, `no lectivo`), turno (`D` día, `V` tarde) |
+| `A#` | Aulas | código, nombre |
+| `M#` | Módulos o materias | código largo, abreviatura, nombre |
+| `T#` | Tipos de hora | código, nombre, `L` o `C`, número |
+| `P#<NIF>` | **Un bloque por profesor** | nombre, apellidos, `N` (constante), fecha de nacimiento, apellido 1, apellido 2 |
+| `G#` | Grupos que tutoriza ese profesor | grupo, centro, NIF del tutor |
+| `H#` | Cada hora de su horario | centro, día (0–4), periodo, aula, módulo, (vacío), grupo, NIF, inicio, fin, marca `S` |
+
+- El enlace entre profesor y hora es el **NIF**, repetido en sus líneas `G#` y `H#`.
+- Con datos reales, el fichero lo procesa un script que ejecuta Jefatura en local. Tú trabajas con el equivalente sintético, que tendrá **el mismo formato**.
+- `L` y `C` de `T#` parecen indicar hora lectiva o complementaria, pero **Jefatura no lo ha confirmado**.
+- Correspondencia entre los códigos de periodo de IES2000 y los números de periodo de HORA2026 (columna 3 de `J#` y `H#`):
+
+  | IES2000 | Horas | HORA2026 |
+  |---|---|---|
+  | 1 | 08:15–09:05 | 1 |
+  | 2 | 09:10–10:00 | 2 |
+  | 3 | 10:05–10:55 | 3 |
+  | 3R | 10:55–11:20 | 4 (recreo) |
+  | 4 | 11:20–12:10 | 5 |
+  | 5 | 12:15–13:05 | 6 |
+  | 6 | 13:10–14:00 | 7 |
+  | 7 | 14:10–15:00 | 9 |
+  | N1 | 15:45–16:35 | 11 |
+  | N2 | 16:35–17:25 | 12 |
+  | N3 | 17:25–18:15 | 13 |
+  | NR | 18:15–18:35 | 14 (recreo) |
+  | N4 | 18:35–19:25 | 15 |
+  | N5 | 19:25–20:15 | 16 |
+  | N6 | 20:15–21:05 | 17 |
+
+  Los periodos 8 (recreo, 14:00–14:10) y 10 (no lectivo, 15:00–15:45) no tienen código en IES2000.
+- Al exportar el CSV, Excel puede convertir el código de módulo a notación científica (`1.22421E+11`) y perderlo. Si te llega así es un defecto de la exportación: avísalo y no intentes reconstruirlo.
