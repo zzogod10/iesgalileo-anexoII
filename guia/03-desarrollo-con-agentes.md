@@ -114,7 +114,7 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 
 ### Pieza 5 · Exportador a Borland Paradox (`FALTASPR`)
 
-- Genera la tabla `FALTASPR` en formato Paradox, con **los 16 campos** de `Estructura.docx`: año, mes, día de inicio, día de fin, código de profesor, sesión de inicio y de fin, motivo, y las horas justificadas e injustificadas (lectivas, de reducción, complementarias y mensuales).
+- Genera la tabla `FALTASPR` en formato Paradox, con **los 16 campos** de `Estructura.docx` (los tipos, los tamaños y la cabecera de la tabla real, sin datos, están en [`docs/AnexoII/ESQUEMA_FALTASPR.txt`](../docs/AnexoII/ESQUEMA_FALTASPR.txt)): año, mes, día de inicio, día de fin, código de profesor, sesión de inicio y de fin, motivo, y las horas justificadas e injustificadas (lectivas, de reducción, complementarias y mensuales).
 - Los registros llevan **identificador correlativo**. Se exporta **un mes entero** de ausencias resueltas.
 - Necesita una **tabla de correspondencia profesor ↔ código** (en `FALTASPR` el código es de cuatro caracteres, y en `PROFESOR.DB` es el campo `Codigo`; el horario identifica al profesor por su NIF; la tabla `PROFESOR.DB` reducida a `Codigo` ↔ NIF es el puente entre ambos): la real la cargará Jefatura en producción; tú usas `PROFESORES_SINTETICO.csv`.
 - **PENDIENTE:** una copia del `.DB` real de referencia (anonimizada o seudonimizada, con su versión en CSV para comparar), significado de las horas de reducción y las mensuales y cuándo se rellenan, y qué se hace con las sesiones.
