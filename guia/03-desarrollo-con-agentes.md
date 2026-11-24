@@ -116,7 +116,7 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 
 - Genera la tabla `FALTASPR` en formato Paradox, con **los 16 campos** de `Estructura.docx`: año, mes, día de inicio, día de fin, código de profesor, sesión de inicio y de fin, motivo, y las horas justificadas e injustificadas (lectivas, de reducción, complementarias y mensuales).
 - Los registros llevan **identificador correlativo**. Se exporta **un mes entero** de ausencias resueltas.
-- Necesita una **tabla de correspondencia profesor ↔ código** (en `FALTASPR` el código es de cuatro caracteres, y en `PROFESOR.DB` es el campo `Codigo`; el horario identifica al profesor por su NIF. **PENDIENTE** la tabla `PROFESOR.DB` reducida a `Codigo` ↔ NIF, que es el puente entre ambos): la real la cargará Jefatura en producción; tú usas la sintética.
+- Necesita una **tabla de correspondencia profesor ↔ código** (en `FALTASPR` el código es de cuatro caracteres, y en `PROFESOR.DB` es el campo `Codigo`; el horario identifica al profesor por su NIF; la tabla `PROFESOR.DB` reducida a `Codigo` ↔ NIF es el puente entre ambos): la real la cargará Jefatura en producción; tú usas `PROFESORES_SINTETICO.csv`.
 - **PENDIENTE:** una copia del `.DB` real de referencia (anonimizada o seudonimizada, con su versión en CSV para comparar), significado de las horas de reducción y las mensuales y cuándo se rellenan, y qué se hace con las sesiones.
 - Fusionar con la base real de IES2000 **no es tu trabajo**: lo hace Jefatura con copias de seguridad. Tu fichero **no sobrescribe nada**.
 - **Se sabe que está bien si:** lo lees de vuelta con **una herramienta independiente de tu código** (por ejemplo una biblioteca que lea Paradox, como `pxlib`, o un visor de tablas Paradox) y obtienes los mismos 16 campos y la misma numeración. Esa es la comprobación del **nivel mínimo**. Cuando Jefatura entregue el `.DB` de referencia, la **ampliación** es compararlo byte a byte. Elige y justifica tu herramienta de lectura, y comprueba que existe y es de fiar: un agente puede inventarse una biblioteca.
@@ -168,7 +168,7 @@ Jefatura exporta el horario desde HORA2026 (Stilus) a un fichero de texto en Win
 - El enlace entre profesor y hora es el **NIF**, repetido en sus líneas `G#` y `H#`.
 - Una línea `G#` puede llevar un segundo NIF (cotutor) justo después del tutor. En el horario de ejemplo aparece en 1 de 58 líneas `G#`. El script de anonimización lo seudonimiza igual que el del tutor, y tu código debe aceptar la columna vacía o con NIF.
 - Con datos reales, el fichero lo procesa un script que ejecuta Jefatura en local. Tú trabajas con el equivalente sintético, que tendrá **el mismo formato**.
-- `L` y `C` de `T#` parecen indicar hora lectiva o complementaria, pero **Jefatura no lo ha confirmado**.
+- Los tipos `T#` tienen la clase `L`, `C` o `R`. `R` aparece en los permisos (guarda legal, lactancia). Que `L` sea hora de cargo o de reducción y `C` complementaria es una hipótesis que **Jefatura no ha confirmado**.
 - Correspondencia entre los códigos de periodo de IES2000 y los números de periodo de HORA2026 (columna 3 de `J#` y `H#`):
 
   | IES2000 | Horas | HORA2026 |

@@ -1,0 +1,18 @@
+Datos sintéticos del Anexo II (inventados; no hay ninguna persona real).
+Se generan con herramientas/generar_sinteticos.py. Misma semilla, mismos ficheros.
+
+HORA2026_SINTETICO.txt   Horario con el formato real: separado por comas, Windows-1252, sin cabecera.
+                         Prefijos J# A# M# T# P# G# H#. Tu código debe detectar también el separador ';'.
+PROFESORES_SINTETICO.csv Codigo;DNI;Apellidos;Nombre. Une el código de FALTASPR con el NIF del horario.
+FALTASPR_SINTETICO.csv   Los 16 campos de FALTASPR (separador ';', UTF-8).
+
+Qué es real y qué se ha supuesto:
+- Real: el formato de cada línea, los periodos y sus horas, las clases de tipo de hora (L, C y R) y que
+  una hora de H# lleva un módulo o un tipo de hora T#.
+- Supuesto: las horas de las faltas se calculan del horario así: horas con módulo = lectivas; tipos T# de clase L
+  (TUT, DD, JDEP, RJE) = reducción; tipos de clase C = complementarias; las no justificadas van a Ilectivas e Icomplementarias
+  (la reducción nunca es injustificada, como en el historial real).
+  Las horas mensuales (Jmensuales, Imensuales) valen 0 porque Jefatura no ha explicado su fórmula.
+- La marca S de H# se pone en un 3 % de las horas con módulo; su significado está pendiente de Jefatura.
+- Los NIF van en el rango 9100xxxx, que no se asigna a personas reales.
+- Las ausencias parciales solo usan los códigos de sesión 1 a 5, cuya correspondencia con HORA2026 está confirmada.
