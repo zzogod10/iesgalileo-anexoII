@@ -162,10 +162,11 @@ Jefatura exporta el horario desde HORA2026 (Stilus) a un CSV con `;` como separa
 | `M#` | Módulos o materias | código largo, abreviatura, nombre |
 | `T#` | Tipos de hora | código, nombre, `L` o `C`, número |
 | `P#<NIF>` | **Un bloque por profesor** | nombre, apellidos, `N` (constante), fecha de nacimiento, apellido 1, apellido 2 |
-| `G#` | Grupos que tutoriza ese profesor | grupo, centro, NIF del tutor |
+| `G#` | Grupos que tutoriza ese profesor | grupo, centro, NIF del tutor y, en algún caso, NIF de un cotutor en la columna siguiente |
 | `H#` | Cada hora de su horario | centro, día (0–4), periodo, aula, módulo, (vacío), grupo, NIF, inicio, fin, marca `S` |
 
 - El enlace entre profesor y hora es el **NIF**, repetido en sus líneas `G#` y `H#`.
+- Una línea `G#` puede llevar un segundo NIF (cotutor) justo después del tutor. En el horario de ejemplo aparece en 1 de 58 líneas `G#`. El script de anonimización lo seudonimiza igual que el del tutor, y tu código debe aceptar la columna vacía o con NIF.
 - Con datos reales, el fichero lo procesa un script que ejecuta Jefatura en local. Tú trabajas con el equivalente sintético, que tendrá **el mismo formato**.
 - `L` y `C` de `T#` parecen indicar hora lectiva o complementaria, pero **Jefatura no lo ha confirmado**.
 - Correspondencia entre los códigos de periodo de IES2000 y los números de periodo de HORA2026 (columna 3 de `J#` y `H#`):
