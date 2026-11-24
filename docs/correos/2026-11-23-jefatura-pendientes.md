@@ -11,6 +11,7 @@ Nos quedan unas dudas de criterio que solo vosotros podéis resolver. Las he ord
 **1. Horas de reducción (`Jreduccion` e `Ireduccion`).** Nos dijiste que no tenías claro cuándo se aplican. Por lo que vemos en el historial, `Jreduccion` aparece en unas 830 faltas, muchas veces de un solo día con `Jlectivas` = 0 (por ejemplo, 0 lectivas y 2 de reducción). Nuestra hipótesis es que son las horas del horario de tipo «cargo» (reducción por edad, despacho de dirección, coordinaciones…), es decir, las que en HORA2026 aparecen como tipo `T#` con `L`. ¿Es correcto? Y si lo es:
 - ¿Cuentan como reducción todas las horas `T#` con `L` o solo algunos códigos?
 - ¿Cuentan también las `T#` con `C`?
+- Hay también tipos `T#` con `R` (permisos como guarda legal o lactancia). ¿Cómo se tratan: como reducción, como complementarias o aparte?
 - `Ireduccion` no es mayor que 0 en ninguno de los 10.272 registros: ¿una hora de cargo nunca se puede considerar injustificada, o simplemente no se ha dado el caso?
 
 **2. Horas mensuales (`Jmensuales`, `Imensuales`).** Crecen con la duración de la falta (por ejemplo 4 para un mes entero y 1 para tres días), pero no sabemos de dónde salen. ¿Cuál es la fórmula, o a qué se refieren?
