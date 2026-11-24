@@ -82,7 +82,7 @@ class PruebasAnonimizacion(unittest.TestCase):
         hora = ["J#M11895;IES GALILEO;Marco;0;1;8:15;9:05;lectivo;D;;", "M#122421022008;DAGS;Dig. apl.;;;;;;;;"]
         for c, dni, ap, no, *_ in PROFES:
             hora.append(f"P#{dni};{no};{ap};N;01/02/1970;{ap.split()[0]};{ap.split()[1]};;;;")
-            hora.append(f"G#1DAW;M11895;{dni};;;;;;;;")
+            hora.append(f"G#1DAW;M11895;{dni};{PROFES[0][1]};;;;;;;")  # tutor y cotutor
             hora.append(f"H#M11895;0;1;INF2;1.22421E+11;;1DAW;{dni};8:15;9:05;")
         with open(j("HORA.csv"), "wb") as f:
             f.write(("\r\n".join(hora) + "\r\n").encode("cp1252"))

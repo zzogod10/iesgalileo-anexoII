@@ -28,6 +28,7 @@ Para solo inspeccionar la estructura de una tabla Paradox (sin filas):
 import argparse
 import codecs
 import csv
+import re
 import datetime
 import io
 import os
@@ -227,6 +228,16 @@ def norm_nif(s):
     return "".join(ch for ch in s.upper() if ch.isalnum())
 
 
+def es_nif(s):
+    """DNI (8 cifras + letra) o NIE (X/Y/Z + 7 cifras + letra)."""
+    return re.fullmatch(r"(\d{8}|[XYZxyz]\d{7})[A-Za-z]", s.strip()) is not None
+
+
+def columnas_nif_grupo(c):
+    """Columnas de una línea G# que llevan un NIF: la 2 (tutor) y cualquier otra con forma de NIF (cotutor)."""
+    return [i for i in range(2, len(c)) if c[i].strip() and (i == 2 or es_nif(c[i]))]
+
+
 def norm_codigo(s):
     s = s.strip()
     return str(int(s)) if s.isdigit() else s
@@ -296,8 +307,9 @@ def registrar_hora(ruta, seud):
         c = linea.split(";")
         if c[0].startswith("P#") and c[0][2:].strip():
             seud.para_nif(c[0][2:])
-        elif c[0].startswith("G#") and len(c) >= 3 and c[2].strip():
-            seud.para_nif(c[2])
+        elif c[0].startswith("G#"):
+            for i in columnas_nif_grupo(c):
+                seud.para_nif(c[i])
         elif c[0].startswith("H#") and len(c) >= 8 and c[7].strip():
             seud.para_nif(c[7])
 
@@ -315,8 +327,9 @@ def anonimizar_hora(ruta, seud, informe):
             c[1], c[2] = nombre(n), f"{ap1(n)} Ficticio"
             c[4] = "01/01/1980"
             c[5], c[6] = ap1(n), "Ficticio"
-        elif pref == "G#" and len(c) >= 3 and c[2].strip():
-            c[2] = nif_sintetico(seud.para_nif(c[2]))
+        elif pref == "G#":
+            for i in columnas_nif_grupo(c):
+                c[i] = nif_sintetico(seud.para_nif(c[i]))
         elif pref == "H#" and len(c) >= 8:
             if c[7].strip():
                 c[7] = nif_sintetico(seud.para_nif(c[7]))
@@ -332,7 +345,7 @@ def anonimizar_hora(ruta, seud, informe):
 def principal(a):
     rng = random.SystemRandom()
     seud = Seudonimos(rng)
-    informe, textos_reales = [], set()
+    informe, textos_reales = [], {}
 
     cab_p, filas_p, esq_p = leer_tabla(a.profesores, a.codificacion_db)
     ic, idni = indice(cab_p, "Codigo"), indice(cab_p, "DNI")
@@ -340,12 +353,14 @@ def principal(a):
     opc = {n: (indice(cab_p, n) if n.lower() in [c.lower() for c in cab_p] else None) for n in ("NRP", "Email")}
     for f in filas_p:
         seud.unir(f[idni], f[ic])
-        for v in (f[idni], f[ia], f[inom] and f[ia] + " " + f[inom], f[inom] and f[inom] + " " + f[ia]):
+        for tipo, v in (("DNI", f[idni]), ("apellidos", f[ia]),
+                        ("apellidos+nombre", f[inom] and f[ia] + " " + f[inom]),
+                        ("nombre+apellidos", f[inom] and f[inom] + " " + f[ia])):
             if v and len(v.strip()) >= 5:
-                textos_reales.add(v.strip().lower())
+                textos_reales.setdefault(v.strip().lower(), tipo)
         for n, i in opc.items():
             if i is not None and len(f[i].strip()) >= 5:
-                textos_reales.add(f[i].strip().lower())
+                textos_reales.setdefault(f[i].strip().lower(), n)
 
     registrar_hora(a.hora, seud)
     cab_f, filas_f, esq_f = leer_tabla(a.faltas, a.codificacion_db)
@@ -388,9 +403,15 @@ def principal(a):
             continue
         with open(os.path.join(a.salida, nom), encoding=cod_hora if nom.startswith("HORA") else "utf-8-sig", errors="replace") as fh:
             cuerpo = fh.read().lower()
-        for t in textos_reales:
-            if t in cuerpo:
+        for t, tipo in textos_reales.items():
+            # palabra completa: evita falsos positivos dentro de otras palabras
+            m = re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", cuerpo)
+            if m:
                 fugas += 1
+                # se enmascara el valor para no volcar datos reales en pantalla
+                mask = t[0] + "*" * (len(t) - 2) + t[-1]
+                linea = cuerpo.count("\n", 0, m.start()) + 1
+                informe.append(f"  Coincidencia: {tipo} «{mask}» ({len(t)} caracteres) en {nom}, línea {linea}.")
     informe += [
         f"PROFESORES: {len(filas_p)} fichas. FALTASPR: {len(filas_f)} registros ({sin_prof} sin código de profesor).",
         f"Profesores distintos con seudónimo: {seud.n}.",
