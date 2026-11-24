@@ -153,7 +153,7 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 
 ## Formato del horario (HORA2026)
 
-Jefatura exporta el horario desde HORA2026 (Stilus) a un CSV con `;` como separador, en Windows-1252 y sin cabecera. La primera columna lleva un prefijo que indica el tipo de registro:
+Jefatura exporta el horario desde HORA2026 (Stilus) a un fichero de texto en Windows-1252 y sin cabecera. El `HORA2026.txt` original usa la **coma** como separador. Si se abre con Excel y se guarda como CSV, queda con `;` y los códigos de módulo largos se estropean (`1.22421E+11`), así que hay que partir siempre del TXT. Tu código debe detectar el separador. La primera columna lleva un prefijo que indica el tipo de registro:
 
 | Prefijo | Qué es | Campos principales |
 |---|---|---|

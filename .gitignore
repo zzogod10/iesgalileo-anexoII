@@ -1,9 +1,10 @@
-﻿# Datos reales del centro: no se suben al repositorio (ni siquiera privado).
-# Historial real de faltas del profesorado (códigos de profesor + motivos).
-docs/AnexoII/FALTASPR_registros.csv
 # Futuros ficheros reales del centro (horarios, tablas de profesorado, bases Paradox).
-datos-reales/
-*.db
+# Historial real de faltas del profesorado (códigos de profesor + motivos).
 # Resultado del script de anonimización y tabla real-seudónimo: no se suben.
-salida-anonimizada/
+*.db
+__pycache__/
+datos-reales/
+docs/AnexoII/FALTASPR_registros.csv
 mapa-seudonimos-PRIVADO.csv
+salida-anonimizada/
+﻿# Datos reales del centro: no se suben al repositorio (ni siquiera privado).

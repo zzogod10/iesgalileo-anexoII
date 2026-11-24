@@ -107,6 +107,18 @@ class PruebasAnonimizacion(unittest.TestCase):
             for real in (dni, ap, no, nrp, em):
                 self.assertNotIn(real.lower(), todo)
 
+    def test_horario_separado_por_comas_tambien_se_anonimiza(self):
+        ruta = os.path.join(self.d, "HORA.csv")
+        datos = open(ruta, "rb").read().decode("cp1252").replace(";", ",")
+        open(ruta, "wb").write(datos.encode("cp1252"))
+        self.assertEqual(self.ejecutar(), 0)
+        nuevo = self.leer("HORA2026_ANONIMIZADO.csv", "cp1252")
+        self.assertNotIn(";", nuevo)  # conserva el separador original
+        todo = nuevo.lower()
+        for _, dni, ap, no, nrp, em in PROFES:
+            for real in (dni, ap, no):
+                self.assertNotIn(real.lower(), todo)
+
     def test_mismo_profesor_mismo_seudonimo_en_los_tres_ficheros(self):
         self.ejecutar()
         profes = [l.split(";") for l in self.leer("PROFESORES_ANONIMIZADO.csv").splitlines()[1:]]

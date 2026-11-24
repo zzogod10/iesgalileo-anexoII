@@ -300,11 +300,17 @@ def nombre(n):
 # --------------------------------------------------------------------------
 # Proceso
 # --------------------------------------------------------------------------
+def separador(texto):
+    """El horario llega con ';' (CSV de Excel) o con ',' (TXT exportado por Stilus)."""
+    return ";" if texto.count(";") >= texto.count(",") else ","
+
+
 def registrar_hora(ruta, seud):
     """Primera pasada: da seudónimo a todo NIF que aparezca en el horario."""
     texto, _ = leer_texto(ruta)
+    sep = separador(texto)
     for linea in texto.splitlines():
-        c = linea.split(";")
+        c = linea.split(sep)
         if c[0].startswith("P#") and c[0][2:].strip():
             seud.para_nif(c[0][2:])
         elif c[0].startswith("G#"):
@@ -318,8 +324,9 @@ def anonimizar_hora(ruta, seud, informe):
     texto, cod = leer_texto(ruta)
     eol = "\r\n" if "\r\n" in texto else "\n"
     salida, notacion = [], 0
+    sep = separador(texto)
     for linea in texto.splitlines():
-        c = linea.split(";")
+        c = linea.split(sep)
         pref = c[0][:2]
         if pref == "P#" and len(c) >= 7:
             n = seud.para_nif(c[0][2:])
@@ -335,8 +342,8 @@ def anonimizar_hora(ruta, seud, informe):
                 c[7] = nif_sintetico(seud.para_nif(c[7]))
             if "E+" in c[4]:
                 notacion += 1
-        salida.append(";".join(c))
-    informe.append(f"HORA2026: {len(salida)} líneas. Filas H# con el módulo en notación científica: {notacion}.")
+        salida.append(sep.join(c))
+    informe.append(f"HORA2026: {len(salida)} líneas, separador «{sep}». Filas H# con el módulo en notación científica: {notacion}.")
     if notacion:
         informe.append("  AVISO: Excel estropeó el código de módulo; no se puede reconstruir desde este fichero.")
     return eol.join(salida) + eol, cod
