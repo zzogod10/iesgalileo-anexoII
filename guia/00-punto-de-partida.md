@@ -33,7 +33,7 @@ En `docs/AnexoII/` tienes:
 
 > **Ojo con la presentación.** Está generada con IA y propone cosas que Jefatura **ha descartado** (analizar los justificantes con IA local, por ejemplo) y afirma cosas muy rotundas («tasa de error nula»). Léela como una propuesta, no como el encargo. El encargo es lo que dice la transcripción.
 
-Los datos sintéticos (profesorado, horarios y faltas inventados) estarán en `datos-sinteticos/`. Se entregan con el formato de horarios real de HORA2026 (ver [Formato del horario](03-desarrollo-con-agentes.md#formato-del-horario-hora2026)). **PENDIENTE** de Jefatura: la tabla profesor ↔ código y el significado de las horas de reducción y mensuales.
+Los datos sintéticos (profesorado, horarios y faltas inventados) estarán en `datos-sinteticos/`. Se entregan con el formato de horarios real de HORA2026 (ver [Formato del horario](03-desarrollo-con-agentes.md#formato-del-horario-hora2026)). Jefatura ya ha explicado las horas de reducción (solo `DD`) y las mensuales (reuniones, introducidas a mano); la tabla profesor ↔ código llega con `PROFESOR.DB` (en producción la carga Jefatura).
 
 Lo que sí sabes ya del historial real (sin verlo): los motivos se clasifican con **letras** (hay de la A a la L, además de una Z y registros sin letra; Jefatura ya ha enviado la tabla A–L), la sesión puede ser `#` (probablemente «todo el día»), un número del 1 al 7, `N1`…`N6` (turno de tarde) o `3R`/`NR` (recreos), y los registros llevan un identificador correlativo. Hasta que Jefatura lo confirme, trátalo como hipótesis y anótalo así en tu especificación.
 

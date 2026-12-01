@@ -83,7 +83,7 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
   | K | Baja por enfermedad de uno a tres días |
   | L | Otros motivos: huelga, dificultades meteorológicas insuperables, accidentes |
 
-  El historial real también contiene una `Z` y registros sin letra, que esta tabla no explica. **PENDIENTE** la correspondencia entre las diez casillas del Anexo II y estas letras. Diseña la correspondencia como datos (una tabla).
+  El historial real también contiene una `Z` y registros sin letra, que esta tabla no explica. Jefatura aconseja **no automatizar** la correspondencia entre las diez casillas del Anexo II y estas letras, porque una misma situación puede encajar en varias: que **el profesor elija la categoría en un desplegable**. Diseña la lista de categorías como datos (una tabla).
 - Según el motivo elegido, indica **qué documentación hay que aportar** (lista en `docs/AnexoII/`).
 - Validaciones: fechas coherentes, campos obligatorios, tipo y tamaño del adjunto.
 - El justificante se puede subir **después** de la solicitud, días más tarde.
@@ -93,7 +93,7 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 
 - Dadas las fechas de la ausencia y el profesor, cruza con su **horario** y devuelve cuántas horas lectivas y cuántas complementarias quedan afectadas.
 - Trabaja con el horario sintético que se te entregue y diseña el cálculo detrás de una interfaz clara para poder cambiar la fuente. Lo que se sabe del formato real está en [Formato del horario (HORA2026)](#formato-del-horario-hora2026), al final de este documento.
-- **PENDIENTE:** significado de la marca `S` de las filas `H#` (Jefatura apunta a que podría ser una sustitución) y del cuarto campo de `P#` (vale `N` para todo el profesorado).
+- La marca `S` de las filas `H#` indica un módulo de **sección bilingüe**. El cuarto campo de `P#` (vale `N` para todo el profesorado) no aporta información: Jefatura tampoco sabe qué es.
 - Cuando una ausencia no cubre un día completo, hay que traducir las horas de inicio y fin a sesiones: decide y documenta cómo.
 - Decide y documenta qué haces con festivos, fines de semana y ausencias de varios días.
 - **Se sabe que está bien si:** tienes casos de prueba con resultado calculado a mano, incluidos los límites (mes distinto, año nuevo, día sin clase).
@@ -117,7 +117,14 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 - Genera la tabla `FALTASPR` en formato Paradox, con **los 16 campos** de `Estructura.docx` (los tipos, los tamaños y la cabecera de la tabla real, sin datos, están en [`docs/AnexoII/ESQUEMA_FALTASPR.txt`](../docs/AnexoII/ESQUEMA_FALTASPR.txt)): año, mes, día de inicio, día de fin, código de profesor, sesión de inicio y de fin, motivo, y las horas justificadas e injustificadas (lectivas, de reducción, complementarias y mensuales).
 - Los registros llevan **identificador correlativo**. Se exporta **un mes entero** de ausencias resueltas.
 - Necesita una **tabla de correspondencia profesor ↔ código** (en `FALTASPR` el código es de cuatro caracteres, y en `PROFESOR.DB` es el campo `Codigo`; el horario identifica al profesor por su NIF; la tabla `PROFESOR.DB` reducida a `Codigo` ↔ NIF es el puente entre ambos): la real la cargará Jefatura en producción; tú usas `PROFESORES_SINTETICO.csv`.
-- **PENDIENTE:** una copia del `.DB` real de referencia (anonimizada o seudonimizada, con su versión en CSV para comparar), significado de las horas de reducción y las mensuales y cuándo se rellenan, y qué se hace con las sesiones.
+- Reglas confirmadas por Jefatura (1/12/2026):
+  - Solo cuentan como **reducción** las horas `DD` (despacho de dirección); responsable TIC o jefatura de departamento no suman. Las `T#` con `R` (permisos) no se tienen en cuenta ni como lectivas ni como complementarias. `Ireduccion` podría ser > 0, pero no se ha dado el caso.
+  - `Jmensuales` e `Imensuales` son las 5 horas semanales de reuniones: **no se calculan, se introducen a mano** (regla de tres sobre 5 por semana, si quieres proponer un valor).
+  - En ausencias parciales, `Sesioninicio`/`Sesionfinal` llevan el código de periodo (`1`, `N1`…); `#` es la jornada completa. **No se contabiliza el recreo**, y el hueco `N7` (15:00–15:45) no debería tener nada.
+  - Una ausencia que cruza de mes se registra en **una fila por mes**.
+  - **No se tocan los registros antiguos** (sin letra, `Z`, fechas no válidas): solo se añaden filas nuevas.
+  - `bloque_origen` y `posicion_en_bloque` no forman parte de la tabla original, solo del CSV exportado.
+- **PENDIENTE:** una copia del `.DB` real de referencia (anonimizada o seudonimizada, con su versión en CSV para comparar) y si las `T#` de clase `L` que no son `DD` (tutoría, jefatura de departamento, reducción por edad) cuentan como lectivas.
 - Fusionar con la base real de IES2000 **no es tu trabajo**: lo hace Jefatura con copias de seguridad. Tu fichero **no sobrescribe nada**.
 - **Se sabe que está bien si:** lo lees de vuelta con **una herramienta independiente de tu código** (por ejemplo una biblioteca que lea Paradox, como `pxlib`, o un visor de tablas Paradox) y obtienes los mismos 16 campos y la misma numeración. Esa es la comprobación del **nivel mínimo**. Cuando Jefatura entregue el `.DB` de referencia, la **ampliación** es compararlo byte a byte. Elige y justifica tu herramienta de lectura, y comprueba que existe y es de fiar: un agente puede inventarse una biblioteca.
 
@@ -168,7 +175,7 @@ Jefatura exporta el horario desde HORA2026 (Stilus) a un fichero de texto en Win
 - El enlace entre profesor y hora es el **NIF**, repetido en sus líneas `G#` y `H#`.
 - Una línea `G#` puede llevar un segundo NIF (cotutor) justo después del tutor. En el horario de ejemplo aparece en 1 de 58 líneas `G#`. El script de anonimización lo seudonimiza igual que el del tutor, y tu código debe aceptar la columna vacía o con NIF.
 - Con datos reales, el fichero lo procesa un script que ejecuta Jefatura en local. Tú trabajas con el equivalente sintético, que tendrá **el mismo formato**.
-- Los tipos `T#` tienen la clase `L`, `C` o `R`. `R` aparece en los permisos (guarda legal, lactancia). Que `L` sea hora de cargo o de reducción y `C` complementaria es una hipótesis que **Jefatura no ha confirmado**.
+- Los tipos `T#` tienen la clase `L`, `C` o `R`. `R` aparece en los permisos (guarda legal, lactancia). Jefatura ha confirmado que solo `DD` (clase `L`) cuenta como reducción y que las `R` no se contabilizan; que `C` sea complementaria sigue siendo una hipótesis razonable sin confirmación explícita.
 - Correspondencia entre los códigos de periodo de IES2000 y los números de periodo de HORA2026 (columna 3 de `J#` y `H#`):
 
   | IES2000 | Horas | HORA2026 |
@@ -189,5 +196,5 @@ Jefatura exporta el horario desde HORA2026 (Stilus) a un fichero de texto en Win
   | N5 | 19:25–20:15 | 16 |
   | N6 | 20:15–21:05 | 17 |
 
-  Los periodos 8 (recreo, 14:00–14:10) y 10 (no lectivo, 15:00–15:45) no tienen código en IES2000.
+  Los periodos 8 (recreo, 14:00–14:10) y 10 (no lectivo, 15:00–15:45) no tienen código de sesión que usar: en IES2000 el hueco de 15:00 a 15:45 se llama `N7`, pero no debe llevar nada, y el recreo no se contabiliza (solo caen guardias).
 - Al exportar el CSV, Excel puede convertir el código de módulo a notación científica (`1.22421E+11`) y perderlo. Si te llega así es un defecto de la exportación: avísalo y no intentes reconstruirlo.
