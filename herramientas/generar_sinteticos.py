@@ -220,13 +220,13 @@ def construir_faltas(d, n_por_profe=(0, 5)):
                     if parcial and not (SESION_A_PERIODO[s_ini] <= per <= SESION_A_PERIODO[s_fin]):
                         continue
                     # Jefatura (1/12/2026): reducción = solo «DD»; los permisos R y el recreo no se cuentan;
-                    # las demás T# de clase L (TUT, JDEP, RJE) no suman reducción
+                    # las demás T# de clase L (TUT, JDEP, RJE…) cuentan como lectivas
                     if PERIODOS[per][2] == "recreo":
                         continue
-                    if mod:
-                        cuenta["L"] += 1
-                    elif tipo == "DD":
+                    if tipo == "DD":
                         cuenta["R"] += 1
+                    elif mod or clase_de(tipo) == "L":
+                        cuenta["L"] += 1
                     elif clase_de(tipo) == "C":
                         cuenta["C"] += 1
             if not any(cuenta.values()):
@@ -256,9 +256,9 @@ Qué es real y qué se ha supuesto:
   una hora de H# lleva un módulo o un tipo de hora T#.
 - Confirmado por Jefatura (1/12/2026): solo las horas DD (despacho de dirección) cuentan como reducción; las T# de
   clase R (permisos) y el recreo no se contabilizan; las horas mensuales son las 5 semanales de reuniones y se
-  introducen a mano (aquí valen 0); la marca S de H# es módulo de sección bilingüe; la N de P# no aporta información.
-- Supuesto: horas con módulo = lectivas; tipos T# de clase C = complementarias; el resto de T# de clase L (TUT, JDEP,
-  RJE) no suman nada; las no justificadas van a Ilectivas e Icomplementarias (la reducción nunca es injustificada,
+  introducen a mano y varían de un mes a otro (aquí valen 0); la marca S de H# es módulo de sección bilingüe; la N de P# no aporta información.
+- Supuesto: horas con módulo y tipos T# de clase L distintos de DD = lectivas; tipos T# de clase C = complementarias;
+  las no justificadas van a Ilectivas e Icomplementarias (la reducción nunca es injustificada,
   como en el historial real).
 - La marca S de H# se pone en un 3 % de las horas con módulo.
 - Los NIF van en el rango 9100xxxx, que no se asigna a personas reales.

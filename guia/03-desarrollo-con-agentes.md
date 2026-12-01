@@ -119,12 +119,14 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 - Necesita una **tabla de correspondencia profesor ↔ código** (en `FALTASPR` el código es de cuatro caracteres, y en `PROFESOR.DB` es el campo `Codigo`; el horario identifica al profesor por su NIF; la tabla `PROFESOR.DB` reducida a `Codigo` ↔ NIF es el puente entre ambos): la real la cargará Jefatura en producción; tú usas `PROFESORES_SINTETICO.csv`.
 - Reglas confirmadas por Jefatura (1/12/2026):
   - Solo cuentan como **reducción** las horas `DD` (despacho de dirección); responsable TIC o jefatura de departamento no suman. Las `T#` con `R` (permisos) no se tienen en cuenta ni como lectivas ni como complementarias. `Ireduccion` podría ser > 0, pero no se ha dado el caso.
-  - `Jmensuales` e `Imensuales` son las 5 horas semanales de reuniones: **no se calculan, se introducen a mano** (regla de tres sobre 5 por semana, si quieres proponer un valor).
+  - `Jmensuales` e `Imensuales` son las 5 horas semanales de reuniones: **no se calculan, se introducen a mano**. Es flexible: unos meses se cubren las 5 horas por semana y otros no, así que el campo debe poder rellenarse libremente (por defecto 0, con una regla de tres sobre 5 por semana solo como sugerencia).
   - En ausencias parciales, `Sesioninicio`/`Sesionfinal` llevan el código de periodo (`1`, `N1`…); `#` es la jornada completa. **No se contabiliza el recreo**, y el hueco `N7` (15:00–15:45) no debería tener nada.
   - Una ausencia que cruza de mes se registra en **una fila por mes**.
   - **No se tocan los registros antiguos** (sin letra, `Z`, fechas no válidas): solo se añaden filas nuevas.
   - `bloque_origen` y `posicion_en_bloque` no forman parte de la tabla original, solo del CSV exportado.
-- **PENDIENTE:** una copia del `.DB` real de referencia (anonimizada o seudonimizada, con su versión en CSV para comparar) y si las `T#` de clase `L` que no son `DD` (tutoría, jefatura de departamento, reducción por edad) cuentan como lectivas.
+- Las `T#` de clase `L` que no son `DD` (tutoría, jefatura de departamento, apoyo, reducción por edad…) se tratan como **lectivas**.
+- La `Z` y los demás registros históricos dudosos se ignoran.
+- **PENDIENTE (opcional):** una copia **vacía** (solo la estructura, sin filas) de `FALTASPR.DB` para la comparación byte a byte de la ampliación. No hace falta ningún `.DB` con datos.
 - Fusionar con la base real de IES2000 **no es tu trabajo**: lo hace Jefatura con copias de seguridad. Tu fichero **no sobrescribe nada**.
 - **Se sabe que está bien si:** lo lees de vuelta con **una herramienta independiente de tu código** (por ejemplo una biblioteca que lea Paradox, como `pxlib`, o un visor de tablas Paradox) y obtienes los mismos 16 campos y la misma numeración. Esa es la comprobación del **nivel mínimo**. Cuando Jefatura entregue el `.DB` de referencia, la **ampliación** es compararlo byte a byte. Elige y justifica tu herramienta de lectura, y comprueba que existe y es de fiar: un agente puede inventarse una biblioteca.
 
@@ -175,7 +177,7 @@ Jefatura exporta el horario desde HORA2026 (Stilus) a un fichero de texto en Win
 - El enlace entre profesor y hora es el **NIF**, repetido en sus líneas `G#` y `H#`.
 - Una línea `G#` puede llevar un segundo NIF (cotutor) justo después del tutor. En el horario de ejemplo aparece en 1 de 58 líneas `G#`. El script de anonimización lo seudonimiza igual que el del tutor, y tu código debe aceptar la columna vacía o con NIF.
 - Con datos reales, el fichero lo procesa un script que ejecuta Jefatura en local. Tú trabajas con el equivalente sintético, que tendrá **el mismo formato**.
-- Los tipos `T#` tienen la clase `L`, `C` o `R`. `R` aparece en los permisos (guarda legal, lactancia). Jefatura ha confirmado que solo `DD` (clase `L`) cuenta como reducción y que las `R` no se contabilizan; que `C` sea complementaria sigue siendo una hipótesis razonable sin confirmación explícita.
+- Los tipos `T#` tienen la clase `L`, `C` o `R`. `R` aparece en los permisos (guarda legal, lactancia). Solo `DD` (clase `L`) cuenta como reducción; el resto de clase `L` cuenta como lectivas; `C` como complementarias; las `R` no se contabilizan.
 - Correspondencia entre los códigos de periodo de IES2000 y los números de periodo de HORA2026 (columna 3 de `J#` y `H#`):
 
   | IES2000 | Horas | HORA2026 |

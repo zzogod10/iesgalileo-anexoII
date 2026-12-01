@@ -18,7 +18,7 @@ Cierre del correo: Jefatura espera que el proyecto ahorre mucho tiempo al person
 
 - El exportador **solo añade filas** de un mes; no modifica ni borra el historial.
 - Una ausencia que cruza de mes se **parte en una fila por mes** (con `Diac`/`Diaf` dentro de cada mes).
-- Reducción = solo horas `DD`. Las horas `R` y el recreo no se contabilizan. Complementarias = clase `C` (hipótesis razonable, sin confirmación explícita).
+- Reducción = solo horas `DD`. Las horas `R` y el recreo no se contabilizan. Lectivas = módulos y `T#` de clase `L` que no son `DD`. Complementarias = clase `C`.
 - `Jmensuales`/`Imensuales`: valor introducido por el usuario que resuelve (por defecto 0), no un cálculo del horario.
 - Letra de motivo: desplegable que elige el profesor.
-- Siguen sin respuesta: si las `T#` de clase `L` que no son `DD` (tutoría, jefatura de departamento, reducción por edad) cuentan como lectivas, y la naturaleza de la `Z`.
+- Decisiones posteriores (nuestras, 1/12/2026): las `T#` de clase `L` que no son `DD` cuentan como lectivas; la `Z` y los datos históricos se ignoran; las horas mensuales son flexibles (unos meses se cubren las 5 semanales y otros no). No hace falta el `.DB` con datos; como mucho una copia vacía.
