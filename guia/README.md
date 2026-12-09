@@ -6,7 +6,7 @@ Esta guía te lleva paso a paso por el proyecto del **Anexo II**. Es un encargo 
 
 Lo vas a construir **tú solo, con ayuda de la IA**. La IA escribe mucho código, pero el criterio es tuyo: tú decides qué se construye, qué datos se usan, qué se acepta y qué se rechaza. Eso es lo que se evalúa.
 
-> **PENDIENTE** aparece en los sitios donde falta información que debe aportar Jefatura de Estudios (horarios, tabla de motivos, fichero de Paradox). Cuando llegue, se actualizará la guía.
+> Jefatura de Estudios ya ha entregado todo lo que se esperaba (horarios, tabla de motivos, reglas de cómputo y la tabla `FALTASPR` vacía). Si algo no está claro, **anótalo como hipótesis** en tu especificación y pregúntalo en clase.
 
 ## El encargo en cinco líneas
 
@@ -31,7 +31,7 @@ Lo vas a construir **tú solo, con ayuda de la IA**. La IA escribe mucho código
 El proyecto es largo y la Pieza 5 (formato binario de Paradox) es la más difícil. Para que no se coma todo el tiempo:
 
 - **Nivel mínimo (aprobado):** piezas 1 a 4 funcionando de extremo a extremo y un exportador que genere los 16 campos con la estructura de `FALTASPR`, comprobado leyendo de vuelta el fichero.
-- **Ampliación:** exportador que reproduzca byte a byte el `.DB` de referencia de Jefatura (cuando llegue) y que se acepte en IES2000.
+- **Ampliación:** exportador que reproduzca byte a byte el `.DB` (y su índice `.PX`) de referencia que dio Jefatura, en `docs/AnexoII/referencia/`, y que se acepte en IES2000.
 
 La rúbrica premia el nivel mínimo bien hecho y comprobado antes que una ampliación a medias.
 
@@ -86,5 +86,5 @@ Cada fase se puntúa de 0 a 10: **50 % producto** (lo que entregas) y **50 % evi
 ## Material de apoyo
 
 - [`plantillas/diario.md`](../plantillas/diario.md): plantilla del diario de prompts y decisiones.
-- `docs/AnexoII/`: el Anexo II oficial en blanco, la lista de documentación que acompaña a cada permiso, la estructura de la tabla `FALTASPR` y la transcripción de la reunión con Jefatura.
+- `docs/AnexoII/`: el Anexo II oficial en blanco, la lista de documentación que acompaña a cada permiso, la estructura de la tabla `FALTASPR` (con una copia vacía de referencia) y la transcripción de la reunión con Jefatura.
 - [Presentación de la guía](presentacion-guia-anexo-ii.pptx): una sección por fase, con las fichas de conceptos.

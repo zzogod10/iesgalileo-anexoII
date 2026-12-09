@@ -195,6 +195,7 @@ def construir_faltas(d, n_por_profe=(0, 5)):
     for h in d["horas"]:
         por_profe.setdefault(h[6], []).append(h)
     filas = []
+    claves = set()
     todos = list(dias_laborables(d["desde"], d["hasta"]))
     for p in d["profes"]:
         for _ in range(rng.randint(*n_por_profe)):
@@ -234,6 +235,11 @@ def construir_faltas(d, n_por_profe=(0, 5)):
             just = rng.random() < 0.85
             hl, hr, hc = cuenta["L"], cuenta["R"], cuenta["C"]
             horas_f = (hl, hr, hc, 0, 0, 0, 0, 0) if just else (0, hr, 0, 0, hl, 0, hc, 0)
+            # la clave primaria de FALTASPR son los 6 primeros campos: no puede haber dos filas iguales en ellos
+            clave = (ini.year, ini.month, ini.day, fin.day, p["codigo"], s_ini)
+            if clave in claves:
+                continue
+            claves.add(clave)
             filas.append([ini.year, ini.month, ini.day, fin.day, p["codigo"], s_ini, s_fin, motivo, *horas_f])
     filas.sort(key=lambda f: (f[0], f[1], f[2], f[4]))
     return filas

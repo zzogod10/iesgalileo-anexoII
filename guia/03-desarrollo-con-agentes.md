@@ -14,11 +14,11 @@ Construir las **cinco piezas** con ayuda de tu agente, comprobando de forma auto
 
 **Para qué te sirve aquí.** Hay tareas que repetirás: generar datos sintéticos válidos, comprobar que un fichero exportado cumple el formato, preparar una entrada del diario. **Tienes que escribir o revisar al menos una skill** y justificar por qué compensa.
 
-**Ejemplo.** Una skill «comprobar-faltaspr» que, dado un fichero exportado, verifica el número de campos, los tipos y que los identificadores son correlativos, y devuelve un informe.
+**Ejemplo.** Una skill «comprobar-faltaspr» que, dado un fichero exportado, verifica el número de campos, los tipos y que no hay dos filas con la misma clave primaria, y devuelve un informe.
 
 **Flojo / mejor.**
 > Flojo: «Haz una skill para el proyecto» (demasiado ancho).
-> Mejor: «Escribe una skill que, dado un fichero generado, compruebe los 16 campos y la numeración correlativa, y diga qué falla. Incluye dos ejemplos: uno correcto y uno con un campo mal».
+> Mejor: «Escribe una skill que, dado un fichero generado, compruebe los 16 campos y que no se repite la clave primaria, y diga qué falla. Incluye dos ejemplos: uno correcto y uno con un campo mal».
 
 ### Revisión crítica del código generado
 
@@ -115,7 +115,7 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
 ### Pieza 5 · Exportador a Borland Paradox (`FALTASPR`)
 
 - Genera la tabla `FALTASPR` en formato Paradox, con **los 16 campos** de `Estructura.docx` (los tipos, los tamaños y la cabecera de la tabla real, sin datos, están en [`docs/AnexoII/ESQUEMA_FALTASPR.txt`](../docs/AnexoII/ESQUEMA_FALTASPR.txt)): año, mes, día de inicio, día de fin, código de profesor, sesión de inicio y de fin, motivo, y las horas justificadas e injustificadas (lectivas, de reducción, complementarias y mensuales).
-- Los registros llevan **identificador correlativo**. Se exporta **un mes entero** de ausencias resueltas.
+- La tabla **no tiene un campo identificador**, aunque en la reunión se habló de uno que se incrementa: cada fila se identifica por su **clave primaria**, los seis primeros campos (`Anno`, `Mes`, `Diac`, `Diaf`, `Profesor`, `Sesioninicio`), y no puede haber dos filas iguales en ellos. Se exporta **un mes entero** de ausencias resueltas.
 - Necesita una **tabla de correspondencia profesor ↔ código** (en `FALTASPR` el código es de cuatro caracteres, y en `PROFESOR.DB` es el campo `Codigo`; el horario identifica al profesor por su NIF; la tabla `PROFESOR.DB` reducida a `Codigo` ↔ NIF es el puente entre ambos): la real la cargará Jefatura en producción; tú usas `PROFESORES_SINTETICO.csv`.
 - Reglas confirmadas por Jefatura (1/12/2026):
   - Solo cuentan como **reducción** las horas `DD` (despacho de dirección); responsable TIC o jefatura de departamento no suman. Las `T#` con `R` (permisos) no se tienen en cuenta ni como lectivas ni como complementarias. `Ireduccion` podría ser > 0, pero no se ha dado el caso.
@@ -123,12 +123,12 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
   - En ausencias parciales, `Sesioninicio`/`Sesionfinal` llevan el código de periodo (`1`, `N1`…); `#` es la jornada completa. **No se contabiliza el recreo**, y el hueco `N7` (15:00–15:45) no debería tener nada.
   - Una ausencia que cruza de mes se registra en **una fila por mes**.
   - **No se tocan los registros antiguos** (sin letra, `Z`, fechas no válidas): solo se añaden filas nuevas.
-  - `bloque_origen` y `posicion_en_bloque` no forman parte de la tabla original, solo del CSV exportado.
+  - La tabla original son exactamente los 16 campos de arriba; cualquier columna extra que veas en un CSV de trabajo no pertenece a ella.
 - Las `T#` de clase `L` que no son `DD` (tutoría, jefatura de departamento, apoyo, reducción por edad…) se tratan como **lectivas**.
 - La `Z` y los demás registros históricos dudosos se ignoran.
 - **Recibido (9/12/2026):** una copia **vacía** (0 filas, sin datos de personas) de la tabla, `FALTASPR_VACIA.DB`, y de su índice primario, `FALTASPR_VACIA.PX`, en [`docs/AnexoII/referencia/`](../docs/AnexoII/referencia/LEEME.txt) para la comparación byte a byte de la ampliación. La clave primaria son los 6 primeros campos (`Anno`, `Mes`, `Diac`, `Diaf`, `Profesor`, `Sesioninicio`). El `LEEME.txt` lista qué tramos de la cabecera dependen de los datos y no hay que esperar idénticos.
 - Fusionar con la base real de IES2000 **no es tu trabajo**: lo hace Jefatura con copias de seguridad. Tu fichero **no sobrescribe nada**.
-- **Se sabe que está bien si:** lo lees de vuelta con **una herramienta independiente de tu código** (por ejemplo una biblioteca que lea Paradox, como `pxlib`, o un visor de tablas Paradox) y obtienes los mismos 16 campos y la misma numeración. Esa es la comprobación del **nivel mínimo**. Con el `.DB` y el `.PX` de referencia ya entregados, la **ampliación** es compararlos byte a byte. Elige y justifica tu herramienta de lectura, y comprueba que existe y es de fiar: un agente puede inventarse una biblioteca.
+- **Se sabe que está bien si:** lo lees de vuelta con **una herramienta independiente de tu código** (por ejemplo una biblioteca que lea Paradox, como `pxlib`, o un visor de tablas Paradox) y obtienes los mismos 16 campos, con los mismos valores y sin claves repetidas. Esa es la comprobación del **nivel mínimo**. Con el `.DB` y el `.PX` de referencia ya entregados, la **ampliación** es compararlos byte a byte. Elige y justifica tu herramienta de lectura, y comprueba que existe y es de fiar: un agente puede inventarse una biblioteca.
 
 ## Tareas
 

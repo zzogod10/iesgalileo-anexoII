@@ -27,15 +27,15 @@ En `docs/AnexoII/` tienes:
 
 - el **Anexo II oficial en blanco** (el formato que debe respetar tu PDF);
 - la **documentación que acompaña a cada permiso** (te servirá para saber qué justificante pedir en el formulario);
-- la **estructura de la tabla `FALTASPR`** (los 16 campos que debe llevar tu exportación);
+- la **estructura de la tabla `FALTASPR`** (los 16 campos que debe llevar tu exportación) y una **copia vacía** de la tabla real, con su índice, en `docs/AnexoII/referencia/`;
 - la **transcripción de la reunión** con Jefatura de Estudios, donde explican el problema con sus palabras;
 - una **presentación** resumen.
 
 > **Ojo con la presentación.** Está generada con IA y propone cosas que Jefatura **ha descartado** (analizar los justificantes con IA local, por ejemplo) y afirma cosas muy rotundas («tasa de error nula»). Léela como una propuesta, no como el encargo. El encargo es lo que dice la transcripción.
 
-Los datos sintéticos (profesorado, horarios y faltas inventados) estarán en `datos-sinteticos/`. Se entregan con el formato de horarios real de HORA2026 (ver [Formato del horario](03-desarrollo-con-agentes.md#formato-del-horario-hora2026)). Jefatura ya ha explicado las horas de reducción (solo `DD`) y las mensuales (reuniones, introducidas a mano); la tabla profesor ↔ código llega con `PROFESOR.DB` (en producción la carga Jefatura).
+Los datos sintéticos (profesorado, horarios y faltas inventados) están en `datos-sinteticos/`. Se entregan con el formato de horarios real de HORA2026 (ver [Formato del horario](03-desarrollo-con-agentes.md#formato-del-horario-hora2026)). Jefatura ya ha explicado las horas de reducción (solo `DD`) y las mensuales (reuniones, introducidas a mano); la tabla profesor ↔ código es `PROFESORES_SINTETICO.csv` (en producción la carga Jefatura a partir de `PROFESOR.DB`).
 
-Lo que sí sabes ya del historial real (sin verlo): los motivos se clasifican con **letras** (hay de la A a la L, además de una Z y registros sin letra; Jefatura ya ha enviado la tabla A–L), la sesión puede ser `#` (probablemente «todo el día»), un número del 1 al 7, `N1`…`N6` (turno de tarde) o `3R`/`NR` (recreos), y los registros llevan un identificador correlativo. Hasta que Jefatura lo confirme, trátalo como hipótesis y anótalo así en tu especificación.
+Lo que sabes ya del historial real (sin verlo) y Jefatura ha confirmado: los motivos se clasifican con **letras** (de la A a la L; el historial tiene además una `Z` y registros sin letra, que se ignoran), la sesión es `#` (jornada completa), un número del 1 al 7 o `N1`…`N6` (turno de tarde), y el recreo no se contabiliza. La tabla **no tiene un campo identificador**: cada fila se distingue por su clave primaria, formada por los seis primeros campos (`Anno`, `Mes`, `Diac`, `Diaf`, `Profesor`, `Sesioninicio`). Lo que no esté confirmado, trátalo como hipótesis y anótalo así en tu especificación.
 
 ## Fichas de conceptos
 

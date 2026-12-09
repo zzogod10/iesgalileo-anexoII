@@ -73,6 +73,12 @@ class PruebasGenerador(unittest.TestCase):
             self.assertIn(r[4], codigos)
             self.assertLessEqual(int(r[2]), int(r[3]))
 
+    def test_clave_primaria_sin_duplicados(self):
+        # la clave primaria de FALTASPR son sus 6 primeros campos (docs/AnexoII/referencia)
+        with open(os.path.join(self.d, "FALTASPR_SINTETICO.csv"), encoding="utf-8-sig") as f:
+            claves = [tuple(r[:6]) for r in list(csv.reader(f, delimiter=";"))[1:]]
+        self.assertEqual(len(claves), len(set(claves)))
+
     def test_misma_semilla_mismos_ficheros(self):
         otra = tempfile.mkdtemp()
         g.escribir(g.construir(semilla=7, n_profes=30), otra)
