@@ -1,0 +1,20 @@
+Copia VACIA de FALTASPR que envio Jefatura el 9/12/2026 (0 registros, sin datos de personas).
+Sirve para la ampliacion de la Pieza 5: generar un FALTASPR.DB propio y compararlo byte a byte.
+
+  FALTASPR_VACIA.DB  tabla Paradox, 4096 bytes: cabecera de 2048 + un bloque de 2048 sin filas.
+  FALTASPR_VACIA.PX  indice primario, 4096 bytes. Una tabla con clave primaria necesita los dos.
+
+Lo que se ha comprobado leyendolos (herramientas/anonimizar.py --esquema):
+- Mismos 16 campos, tipos y tamanos que ESQUEMA_FALTASPR.txt (registro de 36 bytes, version 0x09).
+- La clave primaria son los 6 primeros campos: Anno, Mes, Diac, Diaf, Profesor, Sesioninicio
+  (DB: numero de campos de clave en el byte 0x23 = 6; PX: 6 campos indexados).
+- Comparada con la cabecera de la tabla real (10272 filas, ESQUEMA_FALTASPR.txt), de los 2048 bytes
+  solo difieren estos tramos (todos dependen de los datos o de donde se creo el fichero):
+    0x06-0x07  numero de registros (10272 en la real, 0 aqui)
+    0x0A-0x11  punteros de bloque (siguiente, ultimo, primero)
+    0x16-0x19, 0x2D-0x37, 0x3A-0x3B  marcas de fecha/modificacion y contadores
+    0x49-0x4A, 0x70-0x71  contadores internos (el de 0x70 coincide con el de registros)
+    0x98-0x0F6  punteros en memoria de Paradox (valores basura que no deben reproducirse) y la
+                ruta guardada: "restemp.DB" aqui, "F:\GEIWIN\DATOS\FALTASPR.DB" en la real
+- Todo lo demas (nombres de campo, tipos, tamanos, orden, pagina de codigos "ascii") es identico.
+  Para el byte a byte, lo razonable es exigir identidad fuera de esos tramos y no dentro.

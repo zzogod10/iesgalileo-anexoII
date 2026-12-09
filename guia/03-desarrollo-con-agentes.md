@@ -126,9 +126,9 @@ Construye en este orden, o en otro justificado. Cada pieza trae los requisitos d
   - `bloque_origen` y `posicion_en_bloque` no forman parte de la tabla original, solo del CSV exportado.
 - Las `T#` de clase `L` que no son `DD` (tutoría, jefatura de departamento, apoyo, reducción por edad…) se tratan como **lectivas**.
 - La `Z` y los demás registros históricos dudosos se ignoran.
-- **PENDIENTE (opcional):** una copia **vacía** (solo la estructura, sin filas) de `FALTASPR.DB` para la comparación byte a byte de la ampliación. No hace falta ningún `.DB` con datos.
+- **Recibido (9/12/2026):** una copia **vacía** (0 filas, sin datos de personas) de la tabla, `FALTASPR_VACIA.DB`, y de su índice primario, `FALTASPR_VACIA.PX`, en [`docs/AnexoII/referencia/`](../docs/AnexoII/referencia/LEEME.txt) para la comparación byte a byte de la ampliación. La clave primaria son los 6 primeros campos (`Anno`, `Mes`, `Diac`, `Diaf`, `Profesor`, `Sesioninicio`). El `LEEME.txt` lista qué tramos de la cabecera dependen de los datos y no hay que esperar idénticos.
 - Fusionar con la base real de IES2000 **no es tu trabajo**: lo hace Jefatura con copias de seguridad. Tu fichero **no sobrescribe nada**.
-- **Se sabe que está bien si:** lo lees de vuelta con **una herramienta independiente de tu código** (por ejemplo una biblioteca que lea Paradox, como `pxlib`, o un visor de tablas Paradox) y obtienes los mismos 16 campos y la misma numeración. Esa es la comprobación del **nivel mínimo**. Cuando Jefatura entregue el `.DB` de referencia, la **ampliación** es compararlo byte a byte. Elige y justifica tu herramienta de lectura, y comprueba que existe y es de fiar: un agente puede inventarse una biblioteca.
+- **Se sabe que está bien si:** lo lees de vuelta con **una herramienta independiente de tu código** (por ejemplo una biblioteca que lea Paradox, como `pxlib`, o un visor de tablas Paradox) y obtienes los mismos 16 campos y la misma numeración. Esa es la comprobación del **nivel mínimo**. Con el `.DB` y el `.PX` de referencia ya entregados, la **ampliación** es compararlos byte a byte. Elige y justifica tu herramienta de lectura, y comprueba que existe y es de fiar: un agente puede inventarse una biblioteca.
 
 ## Tareas
 
