@@ -138,6 +138,23 @@ class PruebasCalculo(unittest.TestCase):
         self.assertEqual([c.lower() for c in CAMPOS_FALTASPR], list(FilaFaltas.__dataclass_fields__))
 
 
+class PruebasSesiones(unittest.TestCase):
+    def test_esquema_de_sesiones(self):
+        from anexo2.horario import SESION_A_PERIODO as S
+        # mañana: 1-2-3, recreo, 4-5-6; tarde: N1-N2-N3, recreo, N4-N5-N6
+        self.assertEqual([S[c] for c in ("1", "2", "3", "3R", "4", "5", "6")], [1, 2, 3, 4, 5, 6, 7])
+        self.assertEqual([S[c] for c in ("N1", "N2", "N3", "NR", "N4", "N5", "N6")], [11, 12, 13, 14, 15, 16, 17])
+
+    def test_lunes_desde_sesion_4_y_miercoles_hasta_sesion_2(self):
+        h = parsear_horario(HORA + "H#M1,2,1,A1,111,,1A,1X,08:15,09:05,,,\nH#M1,2,2,A1,111,,1A,1X,09:10,10:00,,,\n"
+                            "H#M1,2,3,A1,111,,1A,1X,10:05,10:55,,,\n")
+        # lunes 30/3 desde la sesión 4 (p5 G, p6 DD, p7 R, p9 RDP); martes completo (3 lect.); miércoles 1/4 hasta la 2 (2 lect.)
+        marzo, abril = calcular_horas(h, "1X", LUN, d.date(2026, 4, 1), "4", "2")
+        tot = marzo.horas + abril.horas
+        self.assertEqual((tot.lectivas, tot.reduccion, tot.complementarias), (5, 1, 2))
+        self.assertEqual((abril.lectivas, marzo.lectivas), (2, 3))
+
+
 class PruebasLectura(unittest.TestCase):
     def test_separador_punto_y_coma_y_cp1252(self):
         txt = HORA.replace(",", ";").replace("Tutoria", "Tutoría").encode("cp1252")
