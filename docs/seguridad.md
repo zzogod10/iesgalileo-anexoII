@@ -12,6 +12,12 @@ Revisión de la lista de la guía sobre la rama con el esqueleto web (formulario
 | Datos personales en logs y errores | La app no escribe logs propios; los mensajes de error no incluyen datos del profesor ni del justificante. | Regla para el futuro: ningún `print` ni `logging` con contenido de solicitudes, justificantes o NIF. Revisar en cada PR. | Revisión manual (`grep -rn "print\|logging" src`) |
 | Dependencias | `flask`, `gunicorn` y `pypdf` existen, son de uso común y se instalan de PyPI con versión mínima. | **Pendiente**: fijar versiones exactas (`pip freeze`) antes de la entrega y pasar `pip-audit`. | — |
 
+## Defectos reales de esta revisión (para `revision-critica.md`)
+
+1. **Adjunto con extensión falsa.** Caso: subir un fichero `MZ…` llamado `falso.pdf`. Se aceptaba. Detectado leyendo `validar_adjunto`; corregido comprobando la firma. Prueba: `test_adjunto_con_extension_falsa_rechazado`.
+2. **Mi propia corrección rompió la interfaz.** Caso: con la CSP `default-src 'self'` el `<style>` en línea de `base.html` se bloquea y la página queda sin estilos. Lo detectó la revisión del agente jefe, no mis pruebas. Corregido moviendo el CSS a `/static/estilo.css`. Prueba: `test_estilos_compatibles_con_la_csp`. Lección: una prueba de cabeceras no basta; hay que mirar la página con ellas.
+3. **Cookie de sesión sin `Secure`** y sin cabeceras. Caso: sesión enviable por HTTP plano. Corregido (ver tabla).
+
 ## Riesgos que quedan (decisión del alumno)
 
 - **Sin límite de intentos de login.** Aceptable en el entorno de clase con usuarios simulados; en producción real haría falta bloqueo o SSO del centro.

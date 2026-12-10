@@ -86,6 +86,12 @@ class WebTest(unittest.TestCase):
         self.assertEqual(r.headers["X-Content-Type-Options"], "nosniff")
         self.assertIn("frame-ancestors", r.headers["Content-Security-Policy"])
 
+    def test_estilos_compatibles_con_la_csp(self):
+        # La CSP es default-src 'self': nada de <style> en línea; el CSS va en /static
+        html = self.c.get("/login").data.decode()
+        self.assertNotIn("<style", html)
+        self.assertEqual(self.c.get("/static/estilo.css").status_code, 200)
+
     def test_fichero_enorme_413_con_mensaje(self):
         c = self.entrar("profe1")
         loc = self.nueva(c).headers["Location"]
