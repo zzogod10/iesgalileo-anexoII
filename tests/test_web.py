@@ -73,6 +73,39 @@ class WebTest(unittest.TestCase):
                      content_type="multipart/form-data", follow_redirects=True)
         self.assertIn("Tipo no permitido".encode(), mal.data)
 
+    def test_adjunto_con_extension_falsa_rechazado(self):
+        c = self.entrar("profe1")
+        loc = self.nueva(c).headers["Location"]
+        r = c.post(loc, data={"csrf": self.csrf(c), "justificante": (io.BytesIO(b"MZ\x90 no es pdf"), "falso.pdf")},
+                   content_type="multipart/form-data", follow_redirects=True)
+        self.assertIn("no corresponde".encode(), r.data)
+        self.assertNotIn(b"falso.pdf", c.get(loc).data)
+
+    def test_cabeceras_de_seguridad(self):
+        r = self.c.get("/login")
+        self.assertEqual(r.headers["X-Content-Type-Options"], "nosniff")
+        self.assertIn("frame-ancestors", r.headers["Content-Security-Policy"])
+
+    def test_fichero_enorme_413_con_mensaje(self):
+        c = self.entrar("profe1")
+        loc = self.nueva(c).headers["Location"]
+        grande = io.BytesIO(b"%PDF-" + b"0" * (6 * 1024 * 1024))
+        r = c.post(loc, data={"csrf": self.csrf(c), "justificante": (grande, "g.pdf")},
+                   content_type="multipart/form-data")
+        self.assertEqual(r.status_code, 413)
+
+    def test_sin_secret_key_en_produccion_no_arranca(self):
+        import os
+        previo = os.environ.pop("SECRET_KEY", None)
+        os.environ["APP_ENV"] = "prod"
+        try:
+            with self.assertRaises(RuntimeError):
+                crear_app({"DATABASE_PATH": f"{self.tmp.name}/p.sqlite", "UPLOAD_DIR": f"{self.tmp.name}/pu"})
+        finally:
+            os.environ.pop("APP_ENV", None)
+            if previo:
+                os.environ["SECRET_KEY"] = previo
+
 
 if __name__ == "__main__":
     unittest.main()
