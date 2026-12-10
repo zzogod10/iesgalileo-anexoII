@@ -1,0 +1,11 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anexo II · IES Galileo</title>
+<style>body{font-family:system-ui,sans-serif;max-width:46rem;margin:1.5rem auto;padding:0 1rem}
+label{display:block;margin:.6rem 0 .2rem}input,select,textarea{width:100%;padding:.4rem}
+.err{color:#a00}.flash{background:#eef;padding:.4rem .8rem}nav form{display:inline}</style></head><body>
+<nav>{% if usuario %}{{ usuario.nombre }} ({{ usuario.rol }}) ·
+<a href="{{ url_for('inicio') }}">Inicio</a>
+<form method="post" action="{{ url_for('salir') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Salir</button></form>{% endif %}</nav>
+{% for m in get_flashed_messages() %}<p class="flash">{{ m }}</p>{% endfor %}
+{% block c %}{% endblock %}</body></html>

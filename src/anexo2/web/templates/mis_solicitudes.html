@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block c %}<h1>Mis solicitudes</h1>
+<p><a href="{{ url_for('nueva') }}">Nueva solicitud</a></p>
+<ul>{% for s in solicitudes %}<li><a href="{{ url_for('detalle', sid=s.id) }}">#{{ s.id }}</a>
+ {{ s.fecha_inicio }} → {{ s.fecha_fin }} · {{ s.estado }}</li>{% else %}<li>Aún no hay solicitudes.</li>{% endfor %}</ul>{% endblock %}
