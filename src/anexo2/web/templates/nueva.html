@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block c %}<h1>Solicitud de permiso (Anexo II)</h1>
+{% for e in errores %}<p class="err">{{ e }}</p>{% endfor %}
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Casilla del Anexo II<select name="casilla">{% for n, t in casillas %}<option value="{{ n }}" {{ 'selected' if datos.get('casilla')==n|string }}>{{ n }}. {{ t }}</option>{% endfor %}</select></label>
+<label>Categoría del motivo<select name="motivo_letra">{% for l, t in motivos %}<option value="{{ l }}" {{ 'selected' if datos.get('motivo_letra')==l }}>{{ l }} · {{ t }}</option>{% endfor %}</select></label>
+<label>Fecha de inicio<input type="date" name="fecha_inicio" value="{{ datos.get('fecha_inicio','') }}" required></label>
+<label>Fecha de fin<input type="date" name="fecha_fin" value="{{ datos.get('fecha_fin','') }}" required></label>
+<label>Sesión de inicio (# = jornada completa)<select name="sesion_inicio">{% for x in sesiones %}<option>{{ x }}</option>{% endfor %}</select></label>
+<label>Sesión de fin<select name="sesion_fin">{% for x in sesiones %}<option>{{ x }}</option>{% endfor %}</select></label>
+<label>Observaciones<textarea name="observaciones" rows="4" maxlength="2000">{{ datos.get('observaciones','') }}</textarea></label>
+<p><button>Enviar</button></p></form>{% endblock %}
