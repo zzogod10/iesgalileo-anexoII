@@ -1,4 +1,5 @@
 """App Flask: formulario del profesor, subida de justificante y control de roles."""
+import json
 import os
 import secrets
 import uuid
@@ -6,11 +7,12 @@ from datetime import date
 from functools import wraps
 from pathlib import Path
 
-from flask import (Flask, abort, flash, g, redirect, render_template, request,
+from flask import (Flask, Response, abort, flash, g, redirect, render_template, request,
                    session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .. import db
+from ..pdf import rellenar_anexo2
 from ..motivos import CASILLAS, LETRAS, MOTIVOS
 
 EXTENSIONES = {"pdf": "application/pdf", "png": "image/png",
@@ -190,6 +192,27 @@ def crear_app(config=None):
         just = conexion().execute("SELECT * FROM justificantes WHERE solicitud_id = ?",
                                   (sid,)).fetchall()
         return render_template("detalle.html", s=s, justificantes=just)
+
+    @app.get("/solicitudes/<int:sid>/pdf")
+    def anexo_pdf(sid):
+        """PDF del Anexo II rellenado: el profesor, solo el suyo; dirección y jefatura, cualquiera."""
+        if g.usuario is None:
+            return redirect(url_for("login"))
+        s = conexion().execute("SELECT * FROM solicitudes WHERE id = ?", (sid,)).fetchone()
+        if s is None or (g.usuario["rol"] == "profesor" and s["usuario_id"] != g.usuario["id"]):
+            abort(404)
+        prof = conexion().execute("SELECT * FROM usuarios WHERE id = ?",
+                                  (s["usuario_id"],)).fetchone()
+        d = dict(s)
+        datos = json.loads(d["datos_personales"] or "{}")
+        datos.setdefault("nombre", prof["nombre"])
+        datos.setdefault("nif", prof["nif"] or "")
+        d["datos_personales"] = datos
+        nombres = [r["nombre_fichero"] for r in conexion().execute(
+            "SELECT nombre_fichero FROM justificantes WHERE solicitud_id = ?", (sid,))]
+        pdf = rellenar_anexo2(d, nombres)
+        return Response(pdf, mimetype="application/pdf", headers={
+            "Content-Disposition": f'inline; filename="anexo-ii-{sid}.pdf"'})
 
     return app
 

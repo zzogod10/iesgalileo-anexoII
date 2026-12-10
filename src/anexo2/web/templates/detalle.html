@@ -1,6 +1,7 @@
 {% extends "base.html" %}{% block c %}<h1>Solicitud #{{ s.id }}</h1>
 <p>{{ s.fecha_inicio }} → {{ s.fecha_fin }} · casilla {{ s.casilla }} · motivo {{ s.motivo_letra }} · {{ s.estado }}</p>
 <p>{{ s.observaciones }}</p>
+<p><a href="{{ url_for('anexo_pdf', sid=s.id) }}">Descargar Anexo II en PDF (para imprimir y firmar)</a></p>
 <h2>Justificantes</h2><ul>{% for j in justificantes %}<li>{{ j.nombre_fichero }} ({{ j.bytes }} B, {{ j.subido_en }})</li>{% else %}<li>Ninguno todavía; puedes subirlo más tarde.</li>{% endfor %}</ul>
 <form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label>Subir justificante (PDF, PNG o JPG, máx. 5 MB)<input type="file" name="justificante" accept=".pdf,.png,.jpg,.jpeg"></label><p><button>Subir</button></p></form>{% endblock %}
