@@ -1,1 +1,9 @@
-{% extends "base.html" %}{% block c %}<h1>Panel de revisión</h1><p>Pendiente de implementar (pieza 4).</p>{% endblock %}
+{% extends "base.html" %}{% block c %}<h1>Panel de revisión</h1>
+{% if solicitudes is not defined %}<p>Este panel es solo para la dirección.</p>{% else %}
+<p><a href="{{ url_for('revision', estado='pendiente') }}">Pendientes</a> ·
+<a href="{{ url_for('revision', estado='resuelta') }}">Resueltas</a></p>
+<table><tr><th>#</th><th>Profesor/a</th><th>Fechas</th><th>Motivo</th><th>Justificantes</th><th></th></tr>
+{% for s in solicitudes %}<tr><td>{{ s.id }}</td><td>{{ s.profesor_nombre }}</td>
+<td>{{ s.fecha_inicio }} → {{ s.fecha_fin }}</td><td>{{ s.motivo_letra }}</td><td>{{ s.n_just }}</td>
+<td><a href="{{ url_for('revisar', sid=s.id) }}">{{ 'Ver' if estado == 'resuelta' else 'Revisar' }}</a></td></tr>
+{% else %}<tr><td colspan="6">No hay solicitudes {{ estado }}s.</td></tr>{% endfor %}</table>{% endif %}{% endblock %}

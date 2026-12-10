@@ -7,10 +7,11 @@ from functools import wraps
 from pathlib import Path
 
 from flask import (Flask, abort, flash, g, redirect, render_template, request,
-                   session, url_for)
+                   send_from_directory, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .. import db
+from .. import db, resolucion
+from ..horario import cargar_horario
 from ..motivos import CASILLAS, LETRAS, MOTIVOS
 
 EXTENSIONES = {"pdf": "application/pdf", "png": "image/png",
@@ -22,8 +23,8 @@ SESIONES = ["#", "1", "2", "3", "4", "5", "6", "7"] + [f"N{i}" for i in range(1,
 def _sembrar_demo(con, clave):
     """Usuarios de demostración (solo APP_ENV=dev, datos inventados)."""
     for usuario, rol, nombre, codigo, nif in [
-        ("profe1", "profesor", "Profesora Sintética Uno", "1", "91000001"),
-        ("profe2", "profesor", "Profesor Sintético Dos", "2", "91000002"),
+        ("profe1", "profesor", "Profesora Sintética Uno", "1", "91000001H"),
+        ("profe2", "profesor", "Profesor Sintético Dos", "2", "91000002L"),
         ("director", "director", "Dirección Sintética", None, None),
         ("jefatura", "jefatura", "Jefatura Sintética", None, None),
     ]:
@@ -130,7 +131,9 @@ def crear_app(config=None):
             return redirect(url_for("login"))
         if g.usuario["rol"] == "profesor":
             return redirect(url_for("mis_solicitudes"))
-        return render_template("panel.html")  # el panel real lo implementa su pieza
+        if g.usuario["rol"] == "director":
+            return redirect(url_for("revision"))
+        return render_template("panel.html")
 
     @app.get("/solicitudes")
     @requiere_rol("profesor")
@@ -190,6 +193,104 @@ def crear_app(config=None):
         just = conexion().execute("SELECT * FROM justificantes WHERE solicitud_id = ?",
                                   (sid,)).fetchall()
         return render_template("detalle.html", s=s, justificantes=just)
+
+    # ---- Panel de revisión del director ----
+    def horario():
+        if "horario" not in app.extensions:
+            ruta = app.config.get("HORARIO_PATH") or os.environ.get("HORARIO_PATH")
+            app.extensions["horario"] = cargar_horario(ruta) if ruta else None
+        return app.extensions["horario"]
+
+    def festivos():
+        return {date.fromisoformat(f) for f in app.config.get("FESTIVOS", [])}
+
+    def solicitud_para_revisar(sid):
+        s = conexion().execute(
+            "SELECT s.*, u.nombre AS profesor_nombre, u.nif AS profesor_nif,"
+            " u.codigo_profesor AS profesor_codigo FROM solicitudes s"
+            " JOIN usuarios u ON u.id = s.usuario_id WHERE s.id = ?", (sid,)).fetchone()
+        if s is None:
+            abort(404)
+        return s
+
+    def filas_o_error(s, v):
+        """(filas, mensaje_de_error). Sin horario o sin profesor el panel sigue funcionando."""
+        h = horario()
+        if h is None:
+            return [], "No hay horario cargado (variable HORARIO_PATH): no se pueden calcular horas."
+        try:
+            return resolucion.calcular_filas(h, s["profesor_nif"] or "", s["motivo_letra"], v,
+                                             profesor=s["profesor_codigo"],
+                                             festivos=festivos()), None
+        except ValueError as e:
+            return [], f"No se pueden calcular las horas: {e}"
+
+    def valores_de(s, r=None):
+        base = r or s
+        return {"justificada": bool(r["justificada"]) if r else True,
+                "fecha_inicio": date.fromisoformat(base["fecha_inicio"]),
+                "fecha_fin": date.fromisoformat(base["fecha_fin"]),
+                "sesion_inicio": base["sesion_inicio"], "sesion_fin": base["sesion_fin"],
+                "mensuales_j": r["mensuales_j"] if r else 0,
+                "mensuales_i": r["mensuales_i"] if r else 0}
+
+    @app.get("/revision")
+    @requiere_rol("director")
+    def revision():
+        estado = request.args.get("estado", "pendiente")
+        if estado not in ("pendiente", "resuelta"):
+            estado = "pendiente"
+        filas = conexion().execute(
+            "SELECT s.*, u.nombre AS profesor_nombre,"
+            " (SELECT COUNT(*) FROM justificantes j WHERE j.solicitud_id = s.id) AS n_just"
+            " FROM solicitudes s JOIN usuarios u ON u.id = s.usuario_id"
+            " WHERE s.estado = ? ORDER BY s.fecha_inicio, s.id", (estado,)).fetchall()
+        return render_template("panel.html", solicitudes=filas, estado=estado)
+
+    @app.route("/revision/<int:sid>", methods=["GET", "POST"])
+    @requiere_rol("director")
+    def revisar(sid):
+        s = solicitud_para_revisar(sid)
+        con = conexion()
+        r = con.execute("SELECT * FROM resoluciones WHERE solicitud_id = ?", (sid,)).fetchone()
+        errores, form = [], None
+        if request.method == "POST":
+            form = request.form
+            v, errores = resolucion.validar(form, s, SESIONES)
+            if not errores:
+                _, aviso = filas_o_error(s, v)
+                if aviso:
+                    errores.append(aviso)
+            if not errores and form.get("accion") == "resolver":
+                resolucion.guardar(con, sid, g.usuario["id"], v)
+                flash("Solicitud resuelta")
+                return redirect(url_for("revision"))
+        v_sol = valores_de(s)
+        v_sol["justificada"] = True
+        actual = valores_de(s, r)
+        if form is not None:
+            actual, _ = resolucion.validar(form, s, SESIONES)
+            actual = {k: (actual[k] if actual[k] is not None else v_sol[k]) for k in actual}
+        filas_sol, aviso = filas_o_error(s, v_sol)
+        filas_res, _ = filas_o_error(s, actual) if r or form else ([], None)
+        just = con.execute("SELECT * FROM justificantes WHERE solicitud_id = ?", (sid,)).fetchall()
+        return render_template("revisar.html", s=s, r=r, justificantes=just, errores=errores,
+                               aviso=aviso, filas_sol=filas_sol, filas_res=filas_res,
+                               actual=actual, sesiones=SESIONES, motivos=dict(MOTIVOS),
+                               casillas=dict(CASILLAS))
+
+    @app.get("/revision/<int:sid>/justificante/<int:jid>")
+    @requiere_rol("director")
+    def ver_justificante(sid, jid):
+        j = conexion().execute("SELECT * FROM justificantes WHERE id = ? AND solicitud_id = ?",
+                               (jid, sid)).fetchone()
+        if j is None:
+            abort(404)
+        resp = send_from_directory(Path(app.config["UPLOAD_DIR"]).resolve(), j["ruta"],
+                                   mimetype=j["mime"], as_attachment=False)
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["Content-Security-Policy"] = "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"
+        return resp
 
     return app
 
