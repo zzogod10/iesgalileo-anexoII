@@ -101,18 +101,51 @@ class RevisionTest(unittest.TestCase):
         r = d.post(f"/revision/{sid}", data={"csrf": tok, "accion": "resolver", "mensuales_j": "x"})
         self.assertIn("justificada".encode(), r.data)
 
-    def test_filas_faltaspr(self):
+    # Horario sintético, profesor 91000001H, calculado a mano del fichero (L = lectivas, C = complementarias):
+    #   mar 1/12: AMP(C) + 2 módulos        -> 2 L, 1 C
+    #   mié 2/12: G(C) + 3 módulos          -> 3 L, 1 C
+    #   jue 3/12: 2 RDP(C) + 1 módulo       -> 1 L, 2 C
+    # Solicitado 1-3/12 = 6 L, 4 C.
+    SOL = ("2026-12-01", "2026-12-03", "#", "#")
+
+    def valores(self, justificada, ini, fin, s1="#", s2="#", mj=0, mi=0):
         from datetime import date
+        return {"justificada": justificada, "fecha_inicio": date.fromisoformat(ini),
+                "fecha_fin": date.fromisoformat(fin), "sesion_inicio": s1, "sesion_fin": s2,
+                "mensuales_j": mj, "mensuales_i": mi}
+
+    def filas(self, v):
         from anexo2 import cargar_horario, resolucion
-        h = cargar_horario(HORARIO)
-        v = {"justificada": False, "fecha_inicio": date(2026, 12, 1), "fecha_fin": date(2026, 12, 1),
-             "sesion_inicio": "#", "sesion_fin": "#", "mensuales_j": 0, "mensuales_i": 2}
-        filas = resolucion.calcular_filas(h, "91000001H", "J", v, profesor="0001")
-        self.assertEqual(len(filas), 1)
-        f = filas[0]
+        return resolucion.calcular_filas(cargar_horario(HORARIO), "91000001H", "J", v, profesor="1",
+                                         solicitado=self.SOL)
+
+    def test_3_dias_1_justificado(self):
+        (f,) = self.filas(self.valores(True, "2026-12-02", "2026-12-02"))
+        self.assertEqual((f.diac, f.diaf, f.sesioninicio, f.sesionfinal), (1, 3, "#", "#"))  # PK = lo pedido
+        self.assertEqual((f.jlectivas, f.jreduccion, f.jcomplementarias), (3, 0, 1))
+        self.assertEqual((f.ilectivas, f.ireduccion, f.icomplementarias), (3, 0, 3))
+
+    def test_todo_justificado(self):
+        (f,) = self.filas(self.valores(True, "2026-12-01", "2026-12-03"))
+        self.assertEqual((f.jlectivas, f.jcomplementarias, f.ilectivas, f.icomplementarias), (6, 4, 0, 0))
+
+    def test_nada_justificado(self):
+        (f,) = self.filas(self.valores(False, "2026-12-02", "2026-12-02", mi=2))
         self.assertEqual((f.jlectivas, f.jreduccion, f.jcomplementarias), (0, 0, 0))
-        self.assertEqual(f.imensuales, 2)
-        self.assertGreater(f.ilectivas + f.ireduccion + f.icomplementarias, 0)
+        self.assertEqual((f.ilectivas, f.ireduccion, f.icomplementarias, f.imensuales), (6, 0, 4, 2))
+
+    def test_justificado_fuera_de_lo_solicitado(self):
+        from anexo2 import resolucion
+        with self.assertRaises(resolucion.ResolucionError):
+            self.filas(self.valores(True, "2026-12-02", "2026-12-04"))
+
+    def test_vista_muestra_j_e_i_antes_de_confirmar(self):
+        sid = self.solicitud(fecha_fin="2026-12-03")
+        d, tok = self.entrar("director")
+        r = d.post(f"/revision/{sid}", data={"csrf": tok, "accion": "previa", "justificada": "1",
+                                             "fecha_inicio": "2026-12-02", "fecha_fin": "2026-12-02"})
+        self.assertIn("3/0/1/0".encode(), r.data)   # J
+        self.assertIn("3/0/3/0".encode(), r.data)   # I
 
     def test_sin_horario_no_rompe(self):
         self.app.extensions["horario"] = None

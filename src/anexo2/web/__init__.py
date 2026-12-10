@@ -221,7 +221,9 @@ def crear_app(config=None):
         try:
             return resolucion.calcular_filas(h, s["profesor_nif"] or "", s["motivo_letra"], v,
                                              profesor=s["profesor_codigo"],
-                                             festivos=festivos()), None
+                                             festivos=festivos(),
+                                             solicitado=(s["fecha_inicio"], s["fecha_fin"],
+                                                         s["sesion_inicio"], s["sesion_fin"])), None
         except ValueError as e:
             return [], f"No se pueden calcular las horas: {e}"
 

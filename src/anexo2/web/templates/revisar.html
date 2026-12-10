@@ -10,7 +10,7 @@
 <li>Casilla {{ s.casilla }}: {{ casillas.get(s.casilla, '') }}</li>
 <li>Motivo {{ s.motivo_letra }}: {{ motivos.get(s.motivo_letra, '') }}</li>
 <li>Observaciones: {{ s.observaciones or '—' }}</li><li>Estado: {{ s.estado }}</li></ul>
-{% if aviso %}<p class="err">{{ aviso }}</p>{% else %}<h3>Horas que implica lo solicitado</h3>{{ tabla(filas_sol) }}{% endif %}
+{% if aviso %}<p class="err">{{ aviso }}</p>{% else %}<h3>Horas solicitadas (si todo se justificase)</h3>{{ tabla(filas_sol) }}{% endif %}
 <h2>Justificantes</h2>
 {% for j in justificantes %}<h3>{{ j.nombre_fichero }}</h3>
 {% if j.mime == 'application/pdf' %}<iframe src="{{ url_for('ver_justificante', sid=s.id, jid=j.id) }}" sandbox style="width:100%;height:30rem" title="Justificante"></iframe>
@@ -31,4 +31,4 @@
 <label>Horas mensuales injustificadas<input name="mensuales_i" value="{{ actual.mensuales_i }}"></label>
 <p><button name="accion" value="previa">Calcular vista previa</button>
 <button name="accion" value="resolver">Guardar resolución</button></p></form>
-{% if filas_res %}<h3>Filas FALTASPR resultantes</h3>{{ tabla(filas_res) }}{% endif %}{% endblock %}
+{% if filas_res %}<h3>Resultado: horas justificadas (J) e injustificadas (I)</h3><p>Una fila por mes del periodo solicitado; I = solicitadas − justificadas.</p>{{ tabla(filas_res) }}{% endif %}{% endblock %}
