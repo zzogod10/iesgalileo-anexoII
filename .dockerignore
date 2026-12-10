@@ -1,0 +1,10 @@
+.git
+.env
+.venv
+data/
+datos-reales/
+salida-anonimizada/
+mapa-seudonimos-PRIVADO.csv
+__pycache__/
+docs/
+guia/

@@ -16,6 +16,9 @@ from ..motivos import CASILLAS, LETRAS, MOTIVOS
 EXTENSIONES = {"pdf": "application/pdf", "png": "image/png",
                "jpg": "image/jpeg", "jpeg": "image/jpeg"}
 MAX_BYTES = 5 * 1024 * 1024
+# Firmas iniciales de cada tipo: la extensión sola no basta (un .exe renombrado a .pdf)
+FIRMAS = {"pdf": (b"%PDF-",), "png": (b"\x89PNG\r\n\x1a\n",), "jpg": (b"\xff\xd8\xff",),
+          "jpeg": (b"\xff\xd8\xff",)}
 SESIONES = ["#", "1", "2", "3", "4", "5", "6", "7"] + [f"N{i}" for i in range(1, 7)]
 
 
@@ -44,6 +47,7 @@ def crear_app(config=None):
         MAX_CONTENT_LENGTH=MAX_BYTES + 1024,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=entorno != "dev",  # en producción solo por HTTPS
     )
     if config:
         app.config.update(config)
@@ -84,6 +88,19 @@ def crear_app(config=None):
         if request.method == "POST":
             if not session.get("csrf") or request.form.get("csrf") != session["csrf"]:
                 abort(400, "Token CSRF no válido")
+
+    @app.after_request
+    def cabeceras(resp):
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("X-Frame-Options", "DENY")
+        resp.headers.setdefault("Referrer-Policy", "no-referrer")
+        resp.headers.setdefault("Content-Security-Policy",
+                                "default-src 'self'; frame-ancestors 'none'")
+        return resp
+
+    @app.errorhandler(413)
+    def demasiado_grande(_):
+        return "El fichero supera 5 MB", 413
 
     @app.context_processor
     def contexto():
@@ -227,4 +244,8 @@ def validar_adjunto(f):
         return "El fichero está vacío"
     if tam > MAX_BYTES:
         return "El fichero supera 5 MB"
+    inicio = f.stream.read(8)
+    f.stream.seek(0)
+    if not inicio.startswith(FIRMAS[ext]):
+        return "El contenido no corresponde al tipo de fichero"
     return None
