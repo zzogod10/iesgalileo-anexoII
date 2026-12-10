@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% macro tabla(filas) %}<table><tr><th>Mes</th><th>Días</th><th>Sesiones</th><th>Motivo</th><th>J lect/red/comp/mens</th><th>I lect/red/comp/mens</th></tr>
+{% for f in filas %}<tr><td>{{ f.mes }}/{{ f.anno }}</td><td>{{ f.diac }}–{{ f.diaf }}</td><td>{{ f.sesioninicio }}–{{ f.sesionfinal }}</td><td>{{ f.motivo }}</td>
+<td>{{ f.jlectivas }}/{{ f.jreduccion }}/{{ f.jcomplementarias }}/{{ f.jmensuales }}</td>
+<td>{{ f.ilectivas }}/{{ f.ireduccion }}/{{ f.icomplementarias }}/{{ f.imensuales }}</td></tr>{% endfor %}</table>{% endmacro %}
+{% block c %}<p><a href="{{ url_for('revision') }}">← Panel</a></p>
+<h1>Solicitud #{{ s.id }} · {{ s.profesor_nombre }}</h1>
+<h2>Lo solicitado</h2>
+<ul><li>Fechas: {{ s.fecha_inicio }} → {{ s.fecha_fin }} (sesiones {{ s.sesion_inicio }}–{{ s.sesion_fin }})</li>
+<li>Casilla {{ s.casilla }}: {{ casillas.get(s.casilla, '') }}</li>
+<li>Motivo {{ s.motivo_letra }}: {{ motivos.get(s.motivo_letra, '') }}</li>
+<li>Observaciones: {{ s.observaciones or '—' }}</li><li>Estado: {{ s.estado }}</li></ul>
+{% if aviso %}<p class="err">{{ aviso }}</p>{% else %}<h3>Horas que implica lo solicitado</h3>{{ tabla(filas_sol) }}{% endif %}
+<h2>Justificantes</h2>
+{% for j in justificantes %}<h3>{{ j.nombre_fichero }}</h3>
+{% if j.mime == 'application/pdf' %}<iframe src="{{ url_for('ver_justificante', sid=s.id, jid=j.id) }}" sandbox style="width:100%;height:30rem" title="Justificante"></iframe>
+{% else %}<img src="{{ url_for('ver_justificante', sid=s.id, jid=j.id) }}" alt="Justificante" style="max-width:100%">{% endif %}
+<p><a href="{{ url_for('ver_justificante', sid=s.id, jid=j.id) }}" target="_blank" rel="noopener">Abrir en otra pestaña</a></p>
+{% else %}<p>El profesor no ha subido justificante.</p>{% endfor %}
+<h2>Resolución</h2>
+{% for e in errores %}<p class="err">{{ e }}</p>{% endfor %}
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>¿Justificada?<select name="justificada">
+<option value="1" {{ 'selected' if actual.justificada }}>Sí, justificada</option>
+<option value="0" {{ 'selected' if not actual.justificada }}>No justificada</option></select></label>
+<label>Desde<input type="date" name="fecha_inicio" value="{{ actual.fecha_inicio }}"></label>
+<label>Hasta<input type="date" name="fecha_fin" value="{{ actual.fecha_fin }}"></label>
+<label>Sesión inicial<select name="sesion_inicio">{% for x in sesiones %}<option {{ 'selected' if x == actual.sesion_inicio }}>{{ x }}</option>{% endfor %}</select></label>
+<label>Sesión final<select name="sesion_fin">{% for x in sesiones %}<option {{ 'selected' if x == actual.sesion_fin }}>{{ x }}</option>{% endfor %}</select></label>
+<label>Horas mensuales justificadas<input name="mensuales_j" value="{{ actual.mensuales_j }}"></label>
+<label>Horas mensuales injustificadas<input name="mensuales_i" value="{{ actual.mensuales_i }}"></label>
+<p><button name="accion" value="previa">Calcular vista previa</button>
+<button name="accion" value="resolver">Guardar resolución</button></p></form>
+{% if filas_res %}<h3>Filas FALTASPR resultantes</h3>{{ tabla(filas_res) }}{% endif %}{% endblock %}

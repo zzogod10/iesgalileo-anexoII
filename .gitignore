@@ -8,3 +8,6 @@ docs/AnexoII/FALTASPR_registros.csv
 mapa-seudonimos-PRIVADO.csv
 salida-anonimizada/
 ﻿# Datos reales del centro: no se suben al repositorio (ni siquiera privado).
+.env
+data/
+.venv/
